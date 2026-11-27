@@ -1,4 +1,7 @@
 "use strict";
+// Live database settings come from config.js (Project URL + publishable key). Empty = demo with sample records.
+const CFG=window.LMS_CONFIG||{};
+const CLOUD=!!(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase&&window.supabase.createClient);
 // ================= Icons (stroke, 24px grid) =================
 const IC={
  dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
@@ -40,11 +43,14 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const SEAL='__SEAL__';
 
 // ================= Sample records (prototype date: Monday 16 Nov 2026) =================
-const TODAY='16 Nov 2026',DUE='30 Nov 2026',LOAN_DAYS=14,MAX_LOANS=3;
+let TODAY='16 Nov 2026',DUE='30 Nov 2026';const LOAN_DAYS=14,MAX_LOANS=3;
+let ME={name:'R. Lopez',email:'librarian@sinag.edu.ph',role:'Librarian'};
 let clock=10*60+2;
-const nowStr=()=>String(Math.floor(clock/60)).padStart(2,'0')+':'+String(clock%60).padStart(2,'0');
-const stamp=()=>{clock+=1+Math.floor(Math.random()*3);return nowStr()};
+const nowStr=()=>CLOUD?new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}):String(Math.floor(clock/60)).padStart(2,'0')+':'+String(clock%60).padStart(2,'0');
+const stamp=()=>{if(CLOUD)return nowStr();clock+=1+Math.floor(Math.random()*3);return nowStr()};
 const d2n=s=>Date.parse(s)||0;
+const ymd=s=>{const d=new Date(d2n(s));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const monthStart=()=>{const d=new Date(d2n(TODAY));return new Date(d.getFullYear(),d.getMonth(),1).getTime()};
 const D={
  students:{
   '202614016':{name:'Jasmine Eliza Lambanog Ramirez',course:'Bachelor of Science in Information Technology',short:'BSIT',year:4,yl:'Fourth Year',status:'Not Enrolled'},
@@ -95,7 +101,7 @@ const D={
 const st=id=>D.students[id];
 // Same order as the SIS Student records list (numeric-looking keys would otherwise sort by number).
 const SID_ORDER=['202614016','202614996','202614148','202614067','202614138'];
-const sids=()=>SID_ORDER.filter(id=>D.students[id]);
+const sids=()=>{const k=Object.keys(D.students);return SID_ORDER.filter(id=>D.students[id]).concat(k.filter(id=>!SID_ORDER.includes(id)))};
 const bk=id=>D.books.find(b=>b.id===id);
 const activeBooks=()=>D.books.filter(b=>!b.archived);
 const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
@@ -126,7 +132,7 @@ function eligibility(sid){
 const sisStatus=sid=>D.sent[sid]?D.sent[sid].status:'Pending';
 const sisCount=s=>sids().filter(id=>sisStatus(id)===s).length;
 function syncState(sid){const dec=clearance(sid).decision,cur=sisStatus(sid);return cur===dec?'Up to date':cur==='Pending'?'Not sent':'Out of date'}
-const clearanceJson=sid=>{const c=clearance(sid);return {student_id:sid,status:c.decision,outstanding_obligations:c.items.length,reasons:c.items.map(i=>i.kind),decided_by:'R. Lopez (Library)',decided_at:'2026-11-16T'+nowStr()+':00+08:00'}};
+const clearanceJson=sid=>{const c=clearance(sid);return {student_id:sid,status:c.decision,outstanding_obligations:c.items.length,reasons:c.items.map(i=>i.kind),decided_by:ME.name+' (Library)',decided_at:ymd(TODAY)+'T'+nowStr()+':00+08:00'}};
 const log=(m,p,code,ms)=>D.api.unshift({t:nowStr(),m,p,code:String(code),ms});
 function events(){
  return D.loans.map(l=>({tx:l.tx,sid:l.sid,book:l.book,type:'Borrowing',date:l.out,due:l.due,status:l.late?'Overdue':'Borrowed',loan:l}))
@@ -147,7 +153,7 @@ function actionItems(){
 const blankCo=()=>({q:'',phase:'idle',sid:null,matches:[],picks:[],bq:'',outage:false,fail:false,saving:false,result:null,err:''});
 const blankCi=()=>({q:'',phase:'idle',tx:null,matches:[],cond:null,notes:'',err:'',saving:false,result:null});
 const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,tour:null,demo:false,collapsed:false,navOpen:false,gq:'',gqOpen:false,
- login:{email:'librarian@sinag.edu.ph',pw:'demo1234',show:false,err:'',busy:false,forgot:false,sent:false},
+ login:{email:CLOUD?'':'librarian@sinag.edu.ph',pw:CLOUD?'':'demo1234',show:false,err:'',busy:false,forgot:false,sent:false},
  co:blankCo(),ci:blankCi(),
  stu:{q:'',course:'All',cl:'All',profile:null,ref:'idle',sim:'normal'},
  cat:{q:'',cat:'All',av:'All',rec:'Active',detail:null},
@@ -210,10 +216,10 @@ function shell(inner){
  <nav class="snav">${NAV.map(g=>`<div class="sgrp"><h3>${g[0]}</h3>${g[1].map(item).join('')}</div>`).join('')}<div class="snote"><b>Clearance week</b>16 – 27 Nov · ${plural(sids().filter(id=>!clearance(id).cleared).length,'student')} still to clear</div></nav>
  <div class="sfoot"><button class="nav${S.view==='help'?' on':''}" data-a="go" data-v="help"${S.collapsed?' data-tip="Help & guidelines"':''}>${ic('help',18)}<span class="lbl">Help & guidelines</span></button><button class="nav" data-a="demo" aria-pressed="${S.demo}"${S.collapsed?' data-tip="Demo controls"':''}>${ic('flask',18)}<span class="lbl">Demo controls: ${S.demo?'On':'Off'}</span></button><button class="nav collapse-btn" data-a="collapse" aria-expanded="${!S.collapsed}"${S.collapsed?' data-tip="Expand sidebar"':''}>${ic('collapse',18)}<span class="lbl">Collapse sidebar</span></button></div>
  </aside><div class="drawer-scrim" data-a="navclose"></div>
- <div class="main"><div class="strip"><span>Mon 16 Nov 2026 · Library hours 8:00 AM – 5:00 PM · library@sinag.edu.ph</span></div><header class="top"><button class="iconbtn menu-btn" data-a="navopen" aria-label="Open navigation">${ic('menu',20)}</button>${globalSearch()}<span class="sp"></span>${sisPill()}
+ <div class="main"><div class="strip"><span>${new Date(d2n(TODAY)).toLocaleDateString('en-GB',{weekday:'short'})} ${TODAY} · Library hours 8:00 AM – 5:00 PM · library@sinag.edu.ph</span></div><header class="top"><button class="iconbtn menu-btn" data-a="navopen" aria-label="Open navigation">${ic('menu',20)}</button>${globalSearch()}<span class="sp"></span>${sisPill()}
  <button class="btn btn-ghost" data-a="go" data-v="help" data-tour="help" aria-label="Help and guidelines">${ic('help',18)}<span class="help-lbl">Help</span></button>
  <button class="iconbtn" data-a="pop" data-v="notif" aria-label="Notifications, ${ai} items need attention" aria-expanded="${S.pop==='notif'}">${ic('bell',19)}${ai?`<span class="dot">${ai}</span>`:''}</button>
- <button class="who" data-a="pop" data-v="prof" aria-label="Account menu" aria-expanded="${S.pop==='prof'}"><span class="av" aria-hidden="true">RL</span><span><b>R. Lopez</b><small>Librarian</small></span></button>${S.pop?popover():''}</header>
+ <button class="who" data-a="pop" data-v="prof" aria-label="Account menu" aria-expanded="${S.pop==='prof'}"><span class="av" aria-hidden="true">${esc(initials(ME.name))}</span><span><b>${esc(ME.name)}</b><small>${ME.role}</small></span></button>${S.pop?popover():''}</header>
  <main class="page" id="main">${inner}<footer class="foot"><span>Sinag University Library · Library Management System (prototype with sample records)</span><span>Student records: SIS (Group B) · Library records and clearance decisions: this system (Group A)</span></footer></main></div></div>`;
 }
 function sisPill(){const x=D.api[0],ok=!x||x.code==='200';return `<button class="sispill ${ok?'ok':'bad'}" data-a="go" data-v="integration" aria-label="SIS ${ok?'connected':'connection problem'}, open SIS connection"><span class="d" aria-hidden="true"></span><span class="t">${ok?'SIS connected':'SIS connection problem'}</span></button>`}
@@ -230,14 +236,16 @@ function globalSearch(){
 }
 function popover(){
  if(S.pop==='notif'){const a=actionItems();return `<div class="pop" role="dialog" aria-label="Notifications"><div class="pop-h"><h3>Needs attention</h3><button class="link" data-a="go" data-v="attention">View all</button></div>${a.length?a.slice(0,6).map(x=>`<button class="pi" data-a="${x.act}" data-v="${esc(x.v)}">${badge(x.k==='r'?'Overdue':x.k==='a'?'Pending':'Borrowed',x.tag)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(''):'<div class="empty"><b>Nothing needs attention</b></div>'}</div>`}
- return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>R. Lopez</b><div class="muted" style="font-size:12px">librarian@sinag.edu.ph</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi" role="menuitem" data-a="tourstart">${ic('help',16)}Replay the tour</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
+ return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi" role="menuitem" data-a="tourstart">${ic('help',16)}Replay the tour</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
 }
 
 // ================= Sign-in =================
 function loginView(){
  const L=S.login;let f;
- if(L.forgot)f=`<form data-a="forgot" novalidate><div><h2>Reset your password</h2><p class="muted" style="margin:4px 0 0">We will email a reset link to your staff address.</p></div>${L.sent?note('g','Reset link sent','Check librarian@sinag.edu.ph. The link expires in 30 minutes.'):''}${field('fe','Staff email','<input class="inp" id="fe" type="email" value="librarian@sinag.edu.ph" autocomplete="username">')}<button class="btn btn-pri btn-block" type="submit"${L.sent?' disabled':''}>Send reset link</button><button class="link" type="button" data-a="forgotoff" style="align-self:center">Back to sign in</button></form>`;
- else f=`<form data-a="login" novalidate><div><h2>Staff sign in</h2><p class="muted" style="margin:4px 0 0">Use your library staff account.</p></div>${L.err?note('r','Sign-in failed',L.err):''}${field('le','Email',`<input class="inp" id="le" type="email" autocomplete="username" value="${esc(L.email)}">`)}${field('lp','Password',`<div class="pw"><input class="inp${L.err?' bad':''}" id="lp" type="${L.show?'text':'password'}" autocomplete="current-password" value="${esc(L.pw)}"><button type="button" data-a="pwshow" aria-pressed="${L.show}">${L.show?'Hide':'Show'}</button></div>`)}<div class="row between"><span></span><button type="button" class="link" data-a="forgoton">Forgot password?</button></div><button class="btn btn-pri btn-block" type="submit"${L.busy?' disabled':''}>${L.busy?'<span class="spin" aria-hidden="true"></span> Signing in…':'Sign in'}</button><div class="sim" style="display:block"><b>Prototype</b><div>The demo account is filled in (password <span class="mono">demo1234</span>). Any other password shows the failed sign-in state. No real authentication.</div></div></form>`;
+ if(S.booting)f='<div class="empty"><span class="spin" style="border-color:#C9D3DE;border-top-color:var(--blue)"></span><b>Loading…</b></div>';
+ else if(L.recovery)f=`<form data-a="newpw" novalidate><div><h2>Set a new password</h2><p class="muted" style="margin:4px 0 0">Use at least 8 characters.</p></div>${L.err?note('r','',L.err):''}${field('np1','New password','<input class="inp" id="np1" type="password" autocomplete="new-password">')}${field('np2','Repeat new password','<input class="inp" id="np2" type="password" autocomplete="new-password">')}<button class="btn btn-pri btn-block" type="submit"${L.busy?' disabled':''}>Save password</button></form>`;
+ else if(L.forgot)f=`<form data-a="forgot" novalidate><div><h2>Reset your password</h2><p class="muted" style="margin:4px 0 0">We will email a reset link to your staff address.</p></div>${L.sent?note('g','Reset link sent','Check your email inbox for the link.'):''}${field('fe','Staff email',`<input class="inp" id="fe" type="email" value="${esc(L.email)}" autocomplete="username">`)}<button class="btn btn-pri btn-block" type="submit"${L.sent?' disabled':''}>Send reset link</button><button class="link" type="button" data-a="forgotoff" style="align-self:center">Back to sign in</button></form>`;
+ else f=`<form data-a="login" novalidate><div><h2>Staff sign in</h2><p class="muted" style="margin:4px 0 0">Use your library staff account.</p></div>${L.err?note('r','Sign-in failed',L.err):''}${field('le','Email',`<input class="inp" id="le" type="email" autocomplete="username" value="${esc(L.email)}">`)}${field('lp','Password',`<div class="pw"><input class="inp${L.err?' bad':''}" id="lp" type="${L.show?'text':'password'}" autocomplete="current-password" value="${esc(L.pw)}"><button type="button" data-a="pwshow" aria-pressed="${L.show}">${L.show?'Hide':'Show'}</button></div>`)}<div class="row between"><span></span><button type="button" class="link" data-a="forgoton">Forgot password?</button></div><button class="btn btn-pri btn-block" type="submit"${L.busy?' disabled':''}>${L.busy?'<span class="spin" aria-hidden="true"></span> Signing in…':'Sign in'}</button>${CLOUD?'':'<div class="sim" style="display:block"><b>Prototype</b><div>The demo account is filled in (password <span class="mono">demo1234</span>). Any other password shows the failed sign-in state. No real authentication.</div></div>'}</form>`;
  return `<div class="login"><section class="id"><div class="crest"><img src="${SEAL}" alt="Sinag University seal"><span><b>Sinag University</b><small>University Library</small></span></div><div><h1>Library Management System</h1><div class="rule"></div><p>Circulation, catalog, student records and library clearance for the Sinag University Library.</p><ul><li>${ic('out',16)}Process borrowing and returns at the circulation desk</li><li>${ic('cert',16)}Decide library clearance and send it to the SIS</li><li>${ic('book',16)}Maintain catalog and holdings records</li></ul></div><small class="lfoot">Student records are provided by the Student Information System.</small></section><section class="fm">${f}</section></div>`;
 }
 

@@ -34,6 +34,7 @@ function coLookup(id){
 }
 function coSave(){
  const C=S.co;S.modal=null;if(C.saving)return;C.saving=true;render();
+ if(CLOUD&&!C.fail){cloudBorrow();return}
  setTimeout(()=>{C.saving=false;if(C.fail){C.result={ok:false};render();return}
   const items=C.picks.map(id=>{const b=bk(id),tx='TX-2026-0'+(D.seq.tx++),copy='C-0'+(b.total-b.avail+1);b.avail--;D.loans.push({tx,sid:C.sid,book:b.id,copy,out:TODAY,due:DUE,late:0});return {tx,book:b.id,copy}});
   C.result={ok:true,items,time:stamp()};toast('','Borrowing recorded',plural(items.length,'book')+' issued to '+esc(st(C.sid).name)+', due '+DUE+'.');render();window.scrollTo(0,0)},700);
@@ -49,6 +50,7 @@ function ciFind(){
 }
 function ciSave(){
  const R=S.ci;S.modal=null;if(R.saving)return;R.saving=true;render();
+ if(CLOUD){cloudReturn();return}
  setTimeout(()=>{const l=D.loans.find(x=>x.tx===R.tx),b=bk(l.book);
   D.loans=D.loans.filter(x=>x!==l);const resolved=[];D.obl.forEach(o=>{if(o.loan===l.tx&&o.status==='Pending'){o.status='Resolved';o.action='Book returned on '+TODAY+'.';resolved.push(o.id)}});
   let newOb=null;if(R.cond==='Good')b.avail++;else{newOb='OB-00'+(D.seq.ob++);D.obl.unshift({id:newOb,sid:l.sid,book:l.book,type:R.cond+' Book',due:TODAY,status:'Pending',action:R.cond==='Damaged'?'Settle the repair cost or replace the copy. Notes: '+R.notes.trim():'Replace the book or settle its replacement cost at the cashier.'})}
@@ -57,7 +59,7 @@ function ciSave(){
   toast(newOb?'a':'',newOb?'Obligation created':'Book returned',newOb?esc(st(l.sid).name)+' now has a pending '+R.cond.toLowerCase()+'-book obligation.':esc(b.title)+' is back on shelf '+b.shelf+'.');render();window.scrollTo(0,0)},500);
 }
 function returnLoan(l){D.loans=D.loans.filter(x=>x!==l);bk(l.book).avail++;D.history.unshift({tx:l.tx,sid:l.sid,book:l.book,type:'Returned',out:l.out,date:TODAY})}
-function resolveOb(id){const o=D.obl.find(x=>x.id===id);if(!o||o.status!=='Pending')return;o.status='Resolved';if(o.loan){const l=D.loans.find(x=>x.tx===o.loan);if(l)returnLoan(l);o.action='Book returned on '+TODAY+'.'}else o.action='Settled on '+TODAY+' (recorded by R. Lopez).';toast('','Obligation resolved',o.id+' for '+esc(st(o.sid).name)+' is resolved.'+(syncState(o.sid)!=='Up to date'?' Send the updated clearance to the SIS.':''))}
+function resolveOb(id){if(CLOUD){cloudResolve(id);return}const o=D.obl.find(x=>x.id===id);if(!o||o.status!=='Pending')return;o.status='Resolved';if(o.loan){const l=D.loans.find(x=>x.tx===o.loan);if(l)returnLoan(l);o.action='Book returned on '+TODAY+'.'}else o.action='Settled on '+TODAY+' (recorded by '+ME.name+').';toast('','Obligation resolved',o.id+' for '+esc(st(o.sid).name)+' is resolved.'+(syncState(o.sid)!=='Up to date'?' Send the updated clearance to the SIS.':''))}
 
 // ================= Actions =================
 const A={
@@ -69,7 +71,7 @@ const A={
  navopen(){S.navOpen=true;render();const n=app.querySelector('.side .nav');if(n)n.focus()},navclose(){S.navOpen=false;render()},
  collapse(){S.collapsed=!S.collapsed;render()},
  demo(){S.demo=!S.demo;toast('b',S.demo?'Demo controls on':'Demo controls off',S.demo?'Switches that simulate SIS failures and save errors now appear on the relevant pages.':'The simulation switches are hidden.');render()},
- logout(){S.authed=false;S.pop=null;S.login.busy=false;S.login.err='';S.tour=null;render()},
+ logout(){if(CLOUD)sb.auth.signOut();S.authed=false;S.pop=null;S.login.busy=false;S.login.err='';S.tour=null;render()},
  pwshow(){S.login.email=val('le');S.login.pw=document.getElementById('lp').value;S.login.show=!S.login.show;render();focusId('lp')},
  forgoton(){S.login.forgot=true;S.login.sent=false;render()},forgotoff(){S.login.forgot=false;render()},
  toastx(){S.toast=null;render()},close:closeModal,
@@ -108,12 +110,13 @@ const A={
   if(f.isbn&&D.books.some(b=>b.isbn===f.isbn&&b.id!==id))err.isbn='This ISBN is already in the catalog.';
   if(id){const b=bk(id),out=b.total-b.avail;if(!err.total&&+f.total<out)err.total='At least '+out+' copies are on loan or out of circulation.'}
   if(Object.keys(err).length){S.modal.err=err;render();Object.keys(f).forEach(k=>{const e=document.getElementById('f_'+k);if(e&&f[k])e.value=f[k]});const first=document.getElementById('f_'+Object.keys(err)[0]);if(first)first.focus();return}
+  if(CLOUD){cloudSaveBook(id,f);return}
   if(id){const b=bk(id),diff=(+f.total)-b.total;Object.assign(b,{title:f.title,author:f.author,isbn:f.isbn,pub:f.pub,year:+f.year||b.year,cat:f.cat,shelf:f.shelf,desc:f.desc||b.desc,total:+f.total});b.avail=Math.max(0,b.avail+diff);closeModal();toast('','Record updated',esc(b.title)+' · '+b.total+' copies ('+b.avail+' on shelf).');render()}
   else{const nid='BK-'+(10820+D.books.length*7);D.books.unshift({id:nid,title:f.title,author:f.author,isbn:f.isbn,pub:f.pub,year:+f.year||'',cat:f.cat,shelf:f.shelf,desc:f.desc,total:+f.total,avail:+f.total,color:'#527A9B'});S.cat.q='';closeModal();toast('','Book added',nid+' · '+esc(f.title)+' ('+f.total+' copies) is in the catalog.');render()}},
  bookarchive(id){const b=bk(id),out=D.loans.filter(l=>l.book===id);if(out.length){toast('r','Cannot archive yet',plural(out.length,'copy','copies')+' of '+esc(b.title)+' '+(out.length===1?'is':'are')+' on loan. Check '+(out.length===1?'it':'them')+' in first.');render();return}
   openModal(()=>confirmModal('Archive '+esc(b.title)+'?','<p style="margin:0">The title is removed from borrowing and the active catalog. Its copies, transaction history and reports stay available, and you can restore it later.</p>','Archive record','bookarchiveok','a'))},
- bookarchiveok(){const b=bk(S.cat.detail);b.archived=true;b.archivedOn=TODAY;S.co.picks=S.co.picks.filter(x=>x!==b.id);S.modal=null;toast('','Record archived',esc(b.title)+' is archived. Its history is kept.');render()},
- bookrestore(id){const b=bk(id);b.archived=false;delete b.archivedOn;toast('','Record restored',esc(b.title)+' is active again.');render()},
+ bookarchiveok(){if(CLOUD){cloudArchive(S.cat.detail,true);return}const b=bk(S.cat.detail);b.archived=true;b.archivedOn=TODAY;S.co.picks=S.co.picks.filter(x=>x!==b.id);S.modal=null;toast('','Record archived',esc(b.title)+' is archived. Its history is kept.');render()},
+ bookrestore(id){if(CLOUD){cloudArchive(id,false);return}const b=bk(id);b.archived=false;delete b.archivedOn;toast('','Record restored',esc(b.title)+' is active again.');render()},
  // students & clearance
  stuopen(sid){S.modal=null;S.pop=null;S.gq='';S.stu.profile=sid;S.stu.ref='idle';if(S.view!=='students')go('students');else{render();window.scrollTo(0,0)}},
  stuback(){S.stu.profile=null;render()},stusim(v){S.stu.sim=v;render()},
@@ -122,7 +125,7 @@ const A={
  obresolveask(id){const o=D.obl.find(x=>x.id===id);S.resolving=id;S.modal={html:()=>confirmModal('Mark '+o.id+' as resolved?',`<p style="margin:0">Record that <b>${esc(st(o.sid).name)}</b> has settled this ${o.type.toLowerCase()} (${esc(bk(o.book).title)}).${o.loan?' The book is recorded as returned in good condition.':''}</p>`,'Mark resolved','obresolve')};render()},
  obresolve(){resolveOb(S.resolving);S.modal=null;render()},obreset(){S.ob={st:'All',type:'All',q:''};render()},
  clsim(v){S.sendSim=v;render()},
- clsend(sid){if(!sid||S.send[sid]==='busy')return;S.pop=null;S.send[sid]='busy';render();setTimeout(()=>{const p='/api/sis/library-clearances';if(S.sendSim==='fail'){log('POST',p,'504',10000);S.send[sid]='fail';S.sendSim='normal';toast('r','Clearance not sent','The SIS did not respond. '+esc(st(sid).name)+'’s result was not delivered; send it again.')}else if(S.sendSim==='unauth'){log('POST',p,'401',60);S.send[sid]='unauth';S.sendSim='normal';toast('r','Clearance rejected','The SIS rejected the update (401).')}else{log('POST',p,'200',200);const dec=clearance(sid).decision,t=TODAY+', '+stamp(),prev=sisStatus(sid);D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.')}render()},1000)},
+ clsend(sid){if(!sid||S.send[sid]==='busy')return;S.pop=null;S.send[sid]='busy';render();setTimeout(()=>{const p='/api/sis/library-clearances';if(S.sendSim==='fail'){log('POST',p,'504',10000);S.send[sid]='fail';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'failed',504);toast('r','Clearance not sent','The SIS did not respond. '+esc(st(sid).name)+'’s result was not delivered; send it again.')}else if(S.sendSim==='unauth'){log('POST',p,'401',60);S.send[sid]='unauth';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'rejected',401);toast('r','Clearance rejected','The SIS rejected the update (401).')}else if(CLOUD){log('POST',p,'200',200);cloudLogSend(sid,'sent',200);return}else{log('POST',p,'200',200);const dec=clearance(sid).decision,t=TODAY+', '+stamp(),prev=sisStatus(sid);D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.')}render()},1000)},
  // reports, settings
  reptype(t){S.rep.type=t;render()},
  export(){toast('b','Export prepared',S.rep.type+' report'+(S.rep.type==='Borrowing'?', '+S.rep.from+' to '+S.rep.to:'')+'. CSV download is simulated in this prototype.');render()},
@@ -158,8 +161,9 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();const a=e.target.dataset.a;
- if(a==='login'){const L=S.login;L.email=val('le');L.pw=document.getElementById('lp').value;L.err='';if(!L.email||!L.pw){L.err='Enter your email and password.';render();return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)){L.err='Enter a complete email address, for example name@sinag.edu.ph.';render();focusId('le');return}L.busy=true;render();setTimeout(()=>{L.busy=false;if(L.pw!=='demo1234'){L.err='The email or password is incorrect. Try again or reset your password.';render();focusId('lp');return}S.authed=true;let h=location.hash.slice(1);if(!tourSeen()){h='dashboard';S.tour={i:0}}go(VIEWS.includes(h)?h:'dashboard')},700)}
- if(a==='forgot'){S.login.sent=true;render()}
+ if(a==='login'){const L=S.login;L.email=val('le');L.pw=document.getElementById('lp').value;L.err='';if(!L.email||!L.pw){L.err='Enter your email and password.';render();return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)){L.err='Enter a complete email address, for example name@sinag.edu.ph.';render();focusId('le');return}L.busy=true;render();if(CLOUD){cloudSignIn(L.email,L.pw).then(()=>{L.busy=false;L.pw='';let h=location.hash.slice(1);if(!tourSeen()){h='dashboard';S.tour={i:0}}go(VIEWS.includes(h)?h:'dashboard')}).catch(e=>{L.busy=false;L.err=e.message;render();focusId('lp')});return}setTimeout(()=>{L.busy=false;if(L.pw!=='demo1234'){L.err='The email or password is incorrect. Try again or reset your password.';render();focusId('lp');return}S.authed=true;let h=location.hash.slice(1);if(!tourSeen()){h='dashboard';S.tour={i:0}}go(VIEWS.includes(h)?h:'dashboard')},700)}
+ if(a==='newpw'){const L=S.login,p1=document.getElementById('np1').value,p2=document.getElementById('np2').value;L.err='';if(p1.length<8){L.err='Use at least 8 characters.';render();return}if(p1!==p2){L.err='The two passwords do not match.';render();return}L.busy=true;render();sb.auth.updateUser({password:p1}).then(async({data,error})=>{L.busy=false;if(error){L.err=error.message;render();return}L.recovery=false;try{await afterAuth(data.user);toast('','Password updated','You are signed in.');go('dashboard')}catch(e){L.err=e.message;render()}})}
+ if(a==='forgot'){if(CLOUD){const em=val('fe');S.login.email=em;sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(({error})=>{if(error)toast('r','Could not send the link',esc(error.message));else S.login.sent=true;render()});return}S.login.sent=true;render()}
  if(a==='gsearch'){const h=searchHits(S.gq);if(h&&h.n){const t=h.s[0]?['stuopen',h.s[0]]:h.b[0]?['bookview',h.b[0].id]:['retopen',h.l[0].tx];S.gq='';S.gqOpen=false;A[t[0]](t[1])}}
  if(a==='cofind')coFind();
  if(a==='cifind')ciFind();
@@ -168,4 +172,5 @@ document.addEventListener('submit',e=>{
 document.addEventListener('input',e=>{const p=e.target.dataset.live;if(!p)return;setPath(p,e.target.value);if(p==='gq')S.gqOpen=true;else S.pg={};render()});
 document.addEventListener('change',e=>{const p=e.target.dataset.sel;if(!p)return;setPath(p,e.target.value);S.pg={};render()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.authed&&VIEWS.includes(h)&&h!==S.view)A.go(h)});
+if(CLOUD)bootCloud();
 render();
