@@ -1,0 +1,255 @@
+"use strict";
+// ================= Icons (stroke, 24px grid) =================
+const IC={
+ dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+ flag:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
+ out:'<path d="M14 4h5v16h-5"/><path d="M3 12h11"/><path d="m10 8 4 4-4 4"/>',
+ in:'<path d="M10 4H5v16h5"/><path d="M21 12H10"/><path d="m14 8-4 4 4 4"/>',
+ loans:'<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M8 7h7"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.5a6 6 0 0 1 3.5 5.5"/>',
+ cert:'<path d="M9 12l2 2 4-4"/><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+ file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h4"/>',
+ hist:'<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/>',
+ chart:'<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
+ api:'<path d="M7 8 3 12l4 4"/><path d="m17 8 4 4-4 4"/><path d="m14 4-4 16"/>',
+ gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ school:'<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.2a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.6"/><path d="M12 16.8v.2"/>',
+ flask:'<path d="M9 3h6"/><path d="M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ logout:'<path d="M14 4h5v16h-5"/><path d="M10 16l-4-4 4-4"/><path d="M6 12h10"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ collapse:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/><path d="m15 10-2 2 2 2"/>',
+ x:'<path d="M6 6l12 12M18 6 6 18"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v4"/><path d="M12 17v.5"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/>',
+ okc:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+ err:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+ refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+ dl:'<path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+ send:'<path d="M4 12 20 4l-6 16-3-7z"/>',
+ arrow:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>'
+};
+const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${IC[n]||''}</svg>`;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SEAL='__SEAL__';
+
+// ================= Sample records (prototype date: Monday 16 Nov 2026) =================
+const TODAY='16 Nov 2026',DUE='30 Nov 2026',LOAN_DAYS=14,MAX_LOANS=3;
+let clock=10*60+2;
+const nowStr=()=>String(Math.floor(clock/60)).padStart(2,'0')+':'+String(clock%60).padStart(2,'0');
+const stamp=()=>{clock+=1+Math.floor(Math.random()*3);return nowStr()};
+const d2n=s=>Date.parse(s)||0;
+const D={
+ students:{
+  '202614016':{name:'Jasmine Eliza Lambanog Ramirez',course:'Bachelor of Science in Information Technology',short:'BSIT',year:4,yl:'Fourth Year',status:'Not Enrolled'},
+  '202614996':{name:'Mae Zhugat Fhukeko',course:'Bachelor of Science in Psychology',short:'BS Psych',year:1,yl:'First Year',status:'Enrolled'},
+  '202614148':{name:'Florence Bilat Florentino',course:'Bachelor of Science in Hospitality Management',short:'BSHM',year:4,yl:'Fourth Year',status:'Enrolled'},
+  '202614067':{name:'Jaimeeluz Praning Ronquillo',course:'Bachelor of Science in Information Technology',short:'BSIT',year:5,yl:'Irregular',status:'Enrolled'},
+  '202614138':{name:'ArmalynJoy Krungkrung Sallutan',course:'Bachelor of Science in Information Technology',short:'BSIT',year:4,yl:'Fourth Year',status:'Enrolled'}
+ },
+ books:[
+  {id:'BK-10234',title:'Clean Code',author:'Robert C. Martin',isbn:'978-0132350884',cat:'Software Engineering',pub:'Prentice Hall',year:2008,shelf:'A-12',total:5,avail:3,color:'#183451'},
+  {id:'BK-10421',title:'Data Structures',author:'Mark A. Weiss',isbn:'978-0132576277',cat:'Computer Science',pub:'Pearson',year:2011,shelf:'B-04',total:6,avail:5,color:'#6B2F36'},
+  {id:'BK-10567',title:'UI/UX Design',author:'Jenifer Tidwell',isbn:'978-1492051961',cat:'Design',pub:"O'Reilly",year:2020,shelf:'D-02',total:3,avail:2,color:'#2E3B33'},
+  {id:'BK-10678',title:'Introduction to Algorithms',author:'T. H. Cormen et al.',isbn:'978-0262046305',cat:'Computer Science',pub:'MIT Press',year:2022,shelf:'B-09',total:2,avail:0,color:'#4B3F63'},
+  {id:'BK-10712',title:'Database System Concepts',author:'A. Silberschatz',isbn:'978-0078022159',cat:'Information Technology',pub:'McGraw-Hill',year:2019,shelf:'C-03',total:4,avail:4,color:'#264653'},
+  {id:'BK-10755',title:'Principles of Marketing',author:'Philip Kotler',isbn:'978-0135766699',cat:'Business',pub:'Pearson',year:2020,shelf:'E-07',total:6,avail:6,color:'#6E3B2E'},
+  {id:'BK-10790',title:'Computer Networks',author:'A. S. Tanenbaum',isbn:'978-0132126953',cat:'Information Technology',pub:'Pearson',year:2010,shelf:'C-08',total:3,avail:1,color:'#3B4A2E'},
+  {id:'BK-10812',title:'Financial Accounting',author:'J. Weygandt',isbn:'978-1119594604',cat:'Business',pub:'Wiley',year:2019,shelf:'E-02',total:4,avail:0,color:'#5A4A2A'}
+ ],
+ loans:[
+  {tx:'TX-2026-0451',sid:'202614996',book:'BK-10421',copy:'C-02',out:'19 Oct 2026',due:'2 Nov 2026',late:14},
+  {tx:'TX-2026-0453',sid:'202614138',book:'BK-10234',copy:'C-04',out:'5 Nov 2026',due:'19 Nov 2026',late:0},
+  {tx:'TX-2026-0446',sid:'202614148',book:'BK-10234',copy:'C-05',out:'28 Oct 2026',due:'25 Nov 2026',late:0},
+  {tx:'TX-2026-0457',sid:'202614138',book:'BK-10567',copy:'C-01',out:'2 Nov 2026',due:'30 Nov 2026',late:0}
+ ],
+ history:[
+  {tx:'TX-2026-0455',sid:'202614067',book:'BK-10712',type:'Returned',out:'31 Oct 2026',date:'14 Nov 2026'},
+  {tx:'TX-2026-0450',sid:'202614067',book:'BK-10790',type:'Returned',out:'29 Oct 2026',date:'12 Nov 2026'},
+  {tx:'TX-2026-0444',sid:'202614148',book:'BK-10790',type:'Damaged',out:'22 Oct 2026',date:'5 Nov 2026'},
+  {tx:'TX-2026-0431',sid:'202614016',book:'BK-10234',type:'Returned',out:'30 Sep 2026',date:'14 Oct 2026'},
+  {tx:'TX-2026-0449',sid:'202614148',book:'BK-10678',type:'Missing',out:'14 Sep 2026',date:'28 Sep 2026'}
+ ],
+ obl:[
+  {id:'OB-0029',sid:'202614138',book:'BK-10567',type:'Unreturned Book',due:'30 Nov 2026',status:'Pending',loan:'TX-2026-0457',action:'Return the book before the clearance deadline (27 Nov).'},
+  {id:'OB-0031',sid:'202614996',book:'BK-10421',type:'Overdue Book',due:'2 Nov 2026',status:'Pending',loan:'TX-2026-0451',action:'Return the book; the late return is logged.'},
+  {id:'OB-0035',sid:'202614148',book:'BK-10678',type:'Missing Book',due:'12 Oct 2026',status:'Pending',action:'Replace the book or settle its replacement cost at the cashier.'},
+  {id:'OB-0036',sid:'202614148',book:'BK-10790',type:'Damaged Book',due:'5 Nov 2026',status:'Pending',action:'Settle the repair cost or replace the copy.'},
+  {id:'OB-0022',sid:'202614067',book:'BK-10712',type:'Damaged Book',due:'20 Oct 2026',status:'Resolved',action:'Settled on 5 Nov 2026.'}
+ ],
+ sent:{'202614067':{status:'Cleared',time:'16 Nov 2026, 09:42'}},
+ sisLog:[{sid:'202614067',prev:'Pending',next:'Cleared',time:'16 Nov 2026, 09:42'}],
+ clearLog:[{sid:'202614067',time:'16 Nov 2026, 09:42',res:'Cleared'}],
+ api:[{t:'09:42',m:'POST',p:'/api/sis/library-clearances',code:'200',ms:210},{t:'09:40',m:'GET',p:'/api/students/202614067',code:'200',ms:240},{t:'08:58',m:'GET',p:'/api/students/202614148',code:'200',ms:240},{t:'08:58',m:'GET',p:'/api/students/202614148',code:'504',ms:10000}],
+ sisSeen:{'202614067':'16 Nov 2026, 09:40','202614148':'16 Nov 2026, 08:58'},
+ seq:{tx:458,ob:40,rt:212}
+};
+
+// ================= Library rules (unchanged business logic) =================
+const st=id=>D.students[id];
+// Same order as the SIS Student records list (numeric-looking keys would otherwise sort by number).
+const SID_ORDER=['202614016','202614996','202614148','202614067','202614138'];
+const sids=()=>SID_ORDER.filter(id=>D.students[id]);
+const bk=id=>D.books.find(b=>b.id===id);
+const activeBooks=()=>D.books.filter(b=>!b.archived);
+const sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+const activeLoans=sid=>D.loans.filter(l=>l.sid===sid);
+const openObl=sid=>D.obl.filter(o=>o.sid===sid&&o.status==='Pending');
+const initials=n=>n.split(' ').filter((w,i)=>i===0||w.length>2).map(w=>w[0]).slice(0,2).join('');
+const ord=n=>n+(['th','st','nd','rd'][n]||'th');
+const fmt=n=>n.toLocaleString('en-US');
+const plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
+function clearance(sid){
+ const loans=activeLoans(sid),obl=openObl(sid),items=[];
+ obl.forEach(o=>items.push({kind:o.type,book:o.book,date:o.due,ob:o}));
+ loans.forEach(l=>{if(!obl.some(o=>o.loan===l.tx))items.push({kind:l.late?'Overdue Book':'Unreturned Book',book:l.book,date:l.due,loan:l})});
+ const has=k=>items.some(i=>i.kind===k);
+ const checks=[['No unreturned books',!loans.length&&!has('Unreturned Book')],['No overdue books',!loans.some(l=>l.late)&&!has('Overdue Book')],['No missing books',!has('Missing Book')],['No damaged-book obligations',!has('Damaged Book')]];
+ return {cleared:!items.length,items,checks,decision:items.length?'Not Cleared':'Cleared'};
+}
+function eligibility(sid){
+ const s=st(sid),loans=activeLoans(sid),overdue=loans.filter(l=>l.late),blocking=openObl(sid).filter(o=>!o.loan);
+ const checks=[
+  ['Enrollment (from SIS)',s.status==='Enrolled',s.status+' · 1st Sem 2026–27'],
+  ['Active loans',loans.length<MAX_LOANS,loans.length+' of '+MAX_LOANS+' allowed'],
+  ['Overdue books',!overdue.length,overdue.length?overdue.map(l=>bk(l.book).title+' · '+l.late+' days late').join('; '):'None'],
+  ['Unsettled obligations',!blocking.length,blocking.length?blocking.map(o=>o.type+' · '+bk(o.book).title).join('; '):'None']
+ ];
+ return {ok:checks.every(c=>c[1]),checks,overdue,blocking,left:Math.max(0,MAX_LOANS-loans.length)};
+}
+const sisStatus=sid=>D.sent[sid]?D.sent[sid].status:'Pending';
+const sisCount=s=>sids().filter(id=>sisStatus(id)===s).length;
+function syncState(sid){const dec=clearance(sid).decision,cur=sisStatus(sid);return cur===dec?'Up to date':cur==='Pending'?'Not sent':'Out of date'}
+const clearanceJson=sid=>{const c=clearance(sid);return {student_id:sid,status:c.decision,outstanding_obligations:c.items.length,reasons:c.items.map(i=>i.kind),decided_by:'R. Lopez (Library)',decided_at:'2026-11-16T'+nowStr()+':00+08:00'}};
+const log=(m,p,code,ms)=>D.api.unshift({t:nowStr(),m,p,code:String(code),ms});
+function events(){
+ return D.loans.map(l=>({tx:l.tx,sid:l.sid,book:l.book,type:'Borrowing',date:l.out,due:l.due,status:l.late?'Overdue':'Borrowed',loan:l}))
+  .concat(D.history.map(h=>({tx:h.tx,sid:h.sid,book:h.book,type:h.type==='Returned'?'Returned':h.type,date:h.date,out:h.out,status:h.type,h})));
+}
+function actionItems(){
+ const a=[];
+ D.loans.filter(l=>l.late).forEach(l=>a.push({p:1,k:'r',tag:'Overdue',type:'Overdue',t:st(l.sid).name+' · '+bk(l.book).title,d:l.late+' days overdue · due '+l.due+' · '+l.tx,btn:'Return',act:'retopen',v:l.tx}));
+ D.obl.filter(o=>o.status==='Pending'&&o.type==='Missing Book').forEach(o=>a.push({p:2,k:'r',tag:'Missing',type:'Missing',t:st(o.sid).name+' · '+bk(o.book).title,d:o.id+' · '+o.action,btn:'Review',act:'openob',v:o.id}));
+ D.obl.filter(o=>o.status==='Pending'&&o.type==='Damaged Book').forEach(o=>a.push({p:3,k:'a',tag:'Damaged',type:'Damaged',t:st(o.sid).name+' · '+bk(o.book).title,d:o.id+' · '+o.action,btn:'Review',act:'openob',v:o.id}));
+ sids().forEach(sid=>{if(syncState(sid)==='Out of date'){const c=clearance(sid);a.push({p:4,k:'b',tag:'Out of date',type:'Clearance',t:st(sid).name+' · '+sid,d:'The SIS shows '+sisStatus(sid)+'; the library decision is now '+c.decision+'.',btn:'Send to SIS',act:'clsend',v:sid})}});
+ const ns=sids().filter(sid=>syncState(sid)==='Not sent');
+ if(ns.length)a.push({p:5,k:'a',tag:'Not sent',type:'Clearance',t:plural(ns.length,'clearance result')+' not yet sent to the SIS',d:'The SIS shows Pending for '+ns.map(id=>st(id).name).join(', ')+'.',btn:'Review',act:'clfilter',v:'Not sent'});
+ return a.sort((x,y)=>x.p-y.p);
+}
+
+// ================= State =================
+const blankCo=()=>({q:'',phase:'idle',sid:null,matches:[],picks:[],bq:'',outage:false,fail:false,saving:false,result:null,err:''});
+const blankCi=()=>({q:'',phase:'idle',tx:null,matches:[],cond:null,notes:'',err:'',saving:false,result:null});
+const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,tour:null,demo:false,collapsed:false,navOpen:false,gq:'',gqOpen:false,
+ login:{email:'librarian@sinag.edu.ph',pw:'demo1234',show:false,err:'',busy:false,forgot:false,sent:false},
+ co:blankCo(),ci:blankCi(),
+ stu:{q:'',course:'All',cl:'All',profile:null,ref:'idle',sim:'normal'},
+ cat:{q:'',cat:'All',av:'All',rec:'Active',detail:null},
+ ob:{st:'Pending',type:'All',q:''},lo:{st:'All',q:''},hi:{type:'All',q:''},cl:{dec:'All',sync:'All',q:''},at:{type:'All'},
+ send:{},sendSim:'normal',
+ rep:{type:'Borrowing',from:'2026-10-01',to:'2026-11-16'},
+ set:{notif:{overdue:true,api:true,daily:false}},
+ sis:{tab:'dash',sid:null},
+ sort:{},pg:{},bookEdit:null,editVals:null
+};
+const VIEWS=['dashboard','attention','borrowing','returning','loans','books','students','clearance','obligations','history','reports','integration','settings','help','sis'];
+function go(v){if(!VIEWS.includes(v))v='dashboard';S.view=v;S.pop=null;S.navOpen=false;S.gqOpen=false;if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}render();window.scrollTo(0,0)}
+function toast(k,title,msg){S.toast={k,title,msg};clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render()},4500)}
+
+// ================= Shared components =================
+const ST={Available:'g',Returned:'g',Resolved:'g',Cleared:'g',Eligible:'g',Enrolled:'g','Up to date':'g',Good:'g','On shelf':'g',
+ Borrowed:'b','On loan':'b',Borrowing:'b',
+ Overdue:'r','Not Cleared':'r','Not eligible':'r',Missing:'r','Missing Book':'r','Overdue Book':'r','Not Enrolled':'r',Failed:'r',
+ Pending:'a',Damaged:'a','Damaged Book':'a','Unreturned Book':'a','Not sent':'a','Out of date':'a',
+ Unavailable:'n',Archived:'n',Withdrawn:'n','Out of circulation':'n'};
+const badge=(t,label,lg)=>`<span class="st st-${ST[t]||'n'}${lg?' lg':''}">${esc(label||t)}</span>`;
+function phead(crumbs,title,desc,acts){
+ return `<header class="phead"><div>${crumbs&&crumbs.length?`<ol class="crumbs" aria-label="Breadcrumb">${crumbs.map(c=>Array.isArray(c)?`<li><button data-a="${c[2]||'go'}" data-v="${c[1]}">${esc(c[0])}</button></li>`:`<li aria-current="page">${esc(c)}</li>`).join('')}</ol>`:''}<h1>${esc(title)}</h1>${desc?`<p class="desc">${desc}</p>`:''}</div>${acts?`<div class="acts">${acts}</div>`:''}</header>`;
+}
+const panel=(title,body,o={})=>`<section class="panel${o.cls?' '+o.cls:''}"${o.id?` id="${o.id}"`:''} aria-label="${esc(o.aria||title.replace(/<[^>]+>/g,''))}">${title?`<header class="panel-h"><div><h2>${title}</h2>${o.sub?`<p>${o.sub}</p>`:''}</div>${o.acts?`<div class="ph-act">${o.acts}</div>`:''}</header>`:''}${o.pre||''}${o.flush?body:`<div class="panel-b">${body}</div>`}${o.foot?`<div class="panel-f">${o.foot}</div>`:''}</section>`;
+const note=(k,title,msg,extra)=>`<div class="note ${k}" role="${k==='r'?'alert':'status'}">${ic({r:'err',a:'warn',g:'okc',b:'info',n:'info'}[k],18)}<div>${title?`<b>${title}</b>`:''}${msg?`<p>${msg}</p>`:''}${extra||''}</div></div>`;
+const emptyBox=(title,msg,act)=>`<div class="empty">${ic('search',28)}<b>${title}</b>${msg?`<p>${msg}</p>`:''}${act||''}</div>`;
+const skel=(n=3)=>'<div aria-hidden="true">'+Array.from({length:n},(_,i)=>`<span class="skel" style="width:${[70,90,55,80][i%4]}%"></span>`).join('')+'</div><span class="sr" role="status">Loading</span>';
+const cover=(b,lg)=>`<span class="cover${lg?' lg':''}" style="background:${b.color}" aria-hidden="true">${esc(b.title)}</span>`;
+const field=(id,label,inner,o={})=>`<div class="field${o.full?' full':''}"><label for="${id}">${label}${o.req?' <span class="req" aria-hidden="true">*</span>':''}</label>${inner}${o.err?`<span class="err" id="${id}-e">${o.err}</span>`:o.help?`<span class="help" id="${id}-h">${o.help}</span>`:''}</div>`;
+const sel=(id,path,opts,cur,label)=>field(id,label,`<select class="inp" id="${id}" data-sel="${path}">${opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<option value="${esc(v)}"${v===cur?' selected':''}>${esc(l)}</option>`}).join('')}</select>`);
+const searchF=(id,path,val,ph,label)=>`<div class="field search-f"><label for="${id}" class="sr">${label}</label>${ic('search',16)}<input class="inp" id="${id}" type="search" data-live="${path}" value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off"></div>`;
+function table(id,cols,rows,o={}){
+ if(!rows.length)return o.empty||emptyBox('No matching records','Try a different search or clear the filters.');
+ const s=S.sort[id];let r=rows.slice();
+ if(s)r.sort((a,b)=>{const x=a.sv[s.i],y=b.sv[s.i];return (x>y?1:x<y?-1:0)*s.d});
+ const size=o.size||10,n=r.length,pages=Math.max(1,Math.ceil(n/size)),p=Math.min(S.pg[id]||1,pages),view=r.slice((p-1)*size,p*size);
+ const th=cols.map((c,i)=>{const on=s&&s.i===i;return `<th scope="col"${c.num?' class="num"':''}${c.sort?` aria-sort="${on?(s.d>0?'ascending':'descending'):'none'}"`:''}>${c.sort?`<button class="sortb" data-a="sort" data-v="${id}|${i}">${c.label}<span class="si" aria-hidden="true">${on?(s.d>0?'▲':'▼'):'↕'}</span></button>`:(c.label||'<span class="sr">Actions</span>')}</th>`}).join('');
+ const body=view.map(row=>`<tr${row.a?` class="click" tabindex="0" data-a="${row.a}" data-v="${esc(row.v)}"`:''}${row.k?` data-st="${row.k}"`:''}>${row.cells.map((c,i)=>`<td data-label="${cols[i].label||''}"${cols[i].num?' class="num"':cols[i].act?' class="act"':''}>${c}</td>`).join('')}</tr>`).join('');
+ const from=(p-1)*size+1,to=Math.min(n,p*size);
+ return `<div class="tbl-wrap"><table class="tbl rt"><caption class="sr">${esc(o.caption||id)}</caption><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`+(o.nopager?'':`<div class="pager"><span>Showing ${from}–${to} of ${n}</span><span class="pgs"><button class="btn btn-sm" data-a="pg" data-v="${id}|${p-1}"${p<=1?' disabled':''}>Previous</button><span>Page ${p} of ${pages}</span><button class="btn btn-sm" data-a="pg" data-v="${id}|${p+1}"${p>=pages?' disabled':''}>Next</button></span></div>`);
+}
+const two=(a,b)=>`<b>${a}</b><span class="sub">${b}</span>`;
+function modalWrap(title,sub,body,foot,wide){return `<div class="scrim" data-a="scrim"><div class="modal${wide?' wide':''}" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-h"><div><h2 id="mt">${title}</h2>${sub?`<p>${sub}</p>`:''}</div><button class="iconbtn" data-a="close" aria-label="Close dialog">${ic('x',18)}</button></div><div class="modal-b">${body}</div>${foot?`<div class="modal-f">${foot}</div>`:''}</div></div>`}
+function confirmModal(title,body,ok,act,tone,cancelAct,cancelLabel){return `<div class="scrim" data-a="scrim"><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mt" aria-describedby="md" style="width:min(460px,100%)"><div class="modal-h"><div><h2 id="mt">${title}</h2></div></div><div class="modal-b" id="md">${body}</div><div class="modal-f"><button class="btn" data-a="${cancelAct||'close'}">${cancelLabel||'Cancel'}</button><button class="btn ${tone==='r'?'btn-danger':tone==='a'?'btn-warn':'btn-pri'}" data-a="${act}">${ok}</button></div></div></div>`}
+
+// ================= Global layout =================
+const NAV=[
+ ['Library workspace',[['dashboard','Dashboard','dash'],['attention','Action required','flag',()=>actionItems().length,true]]],
+ ['Circulation',[['borrowing','Borrowing','out'],['returning','Returning','in'],['loans','Current loans','loans',()=>D.loans.length]]],
+ ['Library books',[['books','Books','book']]],
+ ['Students',[['students','Students & borrowers','users'],['clearance','Library clearance','cert'],['obligations','Obligations','file',()=>D.obl.filter(o=>o.status==='Pending').length],['history','Borrowing history','hist']]],
+ ['Reports & administration',[['reports','Reports','chart'],['integration','SIS connection','api'],['settings','Settings','gear'],['sis','SIS demo (Group B)','school']]]
+];
+function shell(inner){
+ const item=n=>{const on=S.view===n[0],c=n[3]?n[3]():null;return `<button class="nav${on?' on':''}" data-a="go" data-v="${n[0]}"${on?' aria-current="page"':''}${S.collapsed?` data-tip="${n[1]}"`:''}>${ic(n[2],18)}<span class="lbl">${n[1]}</span>${c?`<span class="cnt${n[4]?' hot':''}">${c}</span>`:''}</button>`};
+ const ai=actionItems().length;
+ return `<div class="app${S.collapsed?' collapsed':''}${S.navOpen?' nav-open':''}"><aside class="side" aria-label="Main navigation">
+ <button class="brand" data-a="go" data-v="dashboard" aria-label="Sinag University Library, go to Dashboard"><img src="${SEAL}" alt=""><span><b>Sinag University</b><small>University Library</small></span></button>
+ <nav class="snav">${NAV.map(g=>`<div class="sgrp"><h3>${g[0]}</h3>${g[1].map(item).join('')}</div>`).join('')}<div class="snote"><b>Clearance week</b>16 – 27 Nov · ${plural(sids().filter(id=>!clearance(id).cleared).length,'student')} still to clear</div></nav>
+ <div class="sfoot"><button class="nav${S.view==='help'?' on':''}" data-a="go" data-v="help"${S.collapsed?' data-tip="Help & guidelines"':''}>${ic('help',18)}<span class="lbl">Help & guidelines</span></button><button class="nav" data-a="demo" aria-pressed="${S.demo}"${S.collapsed?' data-tip="Demo controls"':''}>${ic('flask',18)}<span class="lbl">Demo controls: ${S.demo?'On':'Off'}</span></button><button class="nav collapse-btn" data-a="collapse" aria-expanded="${!S.collapsed}"${S.collapsed?' data-tip="Expand sidebar"':''}>${ic('collapse',18)}<span class="lbl">Collapse sidebar</span></button></div>
+ </aside><div class="drawer-scrim" data-a="navclose"></div>
+ <div class="main"><div class="strip"><span>Mon 16 Nov 2026 · Library hours 8:00 AM – 5:00 PM · library@sinag.edu.ph</span></div><header class="top"><button class="iconbtn menu-btn" data-a="navopen" aria-label="Open navigation">${ic('menu',20)}</button>${globalSearch()}<span class="sp"></span>${sisPill()}
+ <button class="btn btn-ghost" data-a="go" data-v="help" data-tour="help" aria-label="Help and guidelines">${ic('help',18)}<span class="help-lbl">Help</span></button>
+ <button class="iconbtn" data-a="pop" data-v="notif" aria-label="Notifications, ${ai} items need attention" aria-expanded="${S.pop==='notif'}">${ic('bell',19)}${ai?`<span class="dot">${ai}</span>`:''}</button>
+ <button class="who" data-a="pop" data-v="prof" aria-label="Account menu" aria-expanded="${S.pop==='prof'}"><span class="av" aria-hidden="true">RL</span><span><b>R. Lopez</b><small>Librarian</small></span></button>${S.pop?popover():''}</header>
+ <main class="page" id="main">${inner}<footer class="foot"><span>Sinag University Library · Library Management System (prototype with sample records)</span><span>Student records: SIS (Group B) · Library records and clearance decisions: this system (Group A)</span></footer></main></div></div>`;
+}
+function sisPill(){const x=D.api[0],ok=!x||x.code==='200';return `<button class="sispill ${ok?'ok':'bad'}" data-a="go" data-v="integration" aria-label="SIS ${ok?'connected':'connection problem'}, open SIS connection"><span class="d" aria-hidden="true"></span><span class="t">${ok?'SIS connected':'SIS connection problem'}</span></button>`}
+function searchHits(q){
+ q=q.trim().toLowerCase();if(!q)return null;
+ const s=sids().filter(id=>(id+' '+st(id).name).toLowerCase().includes(q)).slice(0,5);
+ const b=D.books.filter(x=>(x.title+' '+x.author+' '+x.isbn+' '+x.id).toLowerCase().includes(q)).slice(0,5);
+ const l=D.loans.filter(x=>x.tx.toLowerCase().includes(q)).slice(0,3);
+ return {s,b,l,n:s.length+b.length+l.length};
+}
+function globalSearch(){
+ const h=S.gqOpen?searchHits(S.gq):null;
+ return `<form class="gs" role="search" data-a="gsearch" id="gsearch"><label for="gq" class="sr">Search students, books and transactions</label><svg class="lead" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${IC.search}</svg><input id="gq" type="search" autocomplete="off" data-live="gq" value="${esc(S.gq)}" placeholder="Search student name or number, book title, author, ISBN, transaction" aria-expanded="${!!h}" aria-controls="gres"><kbd>/</kbd>${h?`<div class="sres" id="gres" role="listbox">${h.n?(h.s.length?'<h4>Students</h4>'+h.s.map(id=>`<button type="button" role="option" data-a="stuopen" data-v="${id}">${ic('users',16)}<span><b>${esc(st(id).name)}</b><small>${id} · ${st(id).short} · ${plural(activeLoans(id).length,'active loan')}</small></span></button>`).join(''):'')+(h.b.length?'<h4>Books</h4>'+h.b.map(x=>`<button type="button" role="option" data-a="bookview" data-v="${x.id}">${ic('book',16)}<span><b>${esc(x.title)}</b><small>${esc(x.author)} · ${x.id} · ${x.archived?'Archived':x.avail+' of '+x.total+' on shelf'}</small></span></button>`).join(''):'')+(h.l.length?'<h4>Active loans</h4>'+h.l.map(x=>`<button type="button" role="option" data-a="retopen" data-v="${x.tx}">${ic('in',16)}<span><b>${x.tx}</b><small>${esc(st(x.sid).name)} · ${esc(bk(x.book).title)} · due ${x.due}</small></span></button>`).join(''):''):`<div class="none">No students, books or active loans match “${esc(S.gq)}”.</div>`}</div>`:''}</form>`;
+}
+function popover(){
+ if(S.pop==='notif'){const a=actionItems();return `<div class="pop" role="dialog" aria-label="Notifications"><div class="pop-h"><h3>Needs attention</h3><button class="link" data-a="go" data-v="attention">View all</button></div>${a.length?a.slice(0,6).map(x=>`<button class="pi" data-a="${x.act}" data-v="${esc(x.v)}">${badge(x.k==='r'?'Overdue':x.k==='a'?'Pending':'Borrowed',x.tag)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(''):'<div class="empty"><b>Nothing needs attention</b></div>'}</div>`}
+ return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>R. Lopez</b><div class="muted" style="font-size:12px">librarian@sinag.edu.ph</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi" role="menuitem" data-a="tourstart">${ic('help',16)}Replay the tour</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
+}
+
+// ================= Sign-in =================
+function loginView(){
+ const L=S.login;let f;
+ if(L.forgot)f=`<form data-a="forgot" novalidate><div><h2>Reset your password</h2><p class="muted" style="margin:4px 0 0">We will email a reset link to your staff address.</p></div>${L.sent?note('g','Reset link sent','Check librarian@sinag.edu.ph. The link expires in 30 minutes.'):''}${field('fe','Staff email','<input class="inp" id="fe" type="email" value="librarian@sinag.edu.ph" autocomplete="username">')}<button class="btn btn-pri btn-block" type="submit"${L.sent?' disabled':''}>Send reset link</button><button class="link" type="button" data-a="forgotoff" style="align-self:center">Back to sign in</button></form>`;
+ else f=`<form data-a="login" novalidate><div><h2>Staff sign in</h2><p class="muted" style="margin:4px 0 0">Use your library staff account.</p></div>${L.err?note('r','Sign-in failed',L.err):''}${field('le','Email',`<input class="inp" id="le" type="email" autocomplete="username" value="${esc(L.email)}">`)}${field('lp','Password',`<div class="pw"><input class="inp${L.err?' bad':''}" id="lp" type="${L.show?'text':'password'}" autocomplete="current-password" value="${esc(L.pw)}"><button type="button" data-a="pwshow" aria-pressed="${L.show}">${L.show?'Hide':'Show'}</button></div>`)}<div class="row between"><span></span><button type="button" class="link" data-a="forgoton">Forgot password?</button></div><button class="btn btn-pri btn-block" type="submit"${L.busy?' disabled':''}>${L.busy?'<span class="spin" aria-hidden="true"></span> Signing in…':'Sign in'}</button><div class="sim" style="display:block"><b>Prototype</b><div>The demo account is filled in (password <span class="mono">demo1234</span>). Any other password shows the failed sign-in state. No real authentication.</div></div></form>`;
+ return `<div class="login"><section class="id"><div class="crest"><img src="${SEAL}" alt="Sinag University seal"><span><b>Sinag University</b><small>University Library</small></span></div><div><h1>Library Management System</h1><div class="rule"></div><p>Circulation, catalog, student records and library clearance for the Sinag University Library.</p><ul><li>${ic('out',16)}Process borrowing and returns at the circulation desk</li><li>${ic('cert',16)}Decide library clearance and send it to the SIS</li><li>${ic('book',16)}Maintain catalog and holdings records</li></ul></div><small class="lfoot">Student records are provided by the Student Information System.</small></section><section class="fm">${f}</section></div>`;
+}
+
+// ================= First-run tour =================
+const TOUR=[
+ {sel:null,t:'Welcome to the library system',b:'A one-minute tour of where things are. Skip it now and replay it any time from Help & guidelines or your account menu.'},
+ {sel:'.snav',t:'Navigation follows the desk',b:'Circulation comes first: Borrowing, Returning and Current loans. Books, students and reports follow. Counts show what is open.'},
+ {sel:'#gsearch',t:'Search everything from here',b:'Type a student name or number, a book title, author or ISBN, or a transaction ID. Press / to jump here from anywhere.'},
+ {sel:'#ops',t:'Operational summary',b:'Today’s numbers, calculated from the library records. Select one to open the matching list.'},
+ {sel:'#attn',t:'Action required',b:'Overdue books, missing and damaged items, and clearance results the SIS has not received, most urgent first. Each has a button to resolve it.'},
+ {sel:'[data-tour="help"]',t:'Help is always here',b:'Step-by-step procedures, library rules and what every status means.'}
+];
+function tourCard(){const i=S.tour.i,t=TOUR[i],n=TOUR.length;return `<div class="tourcard" role="dialog" aria-labelledby="tt" aria-describedby="tb"><div class="prog" aria-hidden="true">${TOUR.map((x,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><p class="k">Quick tour · ${i+1} of ${n}</p><h2 id="tt">${t.t}</h2><p id="tb">${t.b}</p><div class="row between"><button class="link" data-a="tourskip">Skip tour</button><span class="row">${i?'<button class="btn btn-sm" data-a="tourback">Back</button>':''}<button class="btn btn-pri btn-sm" data-a="tournext">${i===n-1?'Finish':i?'Next':'Start tour'}</button></span></div></div>`}
+const tourSeen=()=>{try{return localStorage.getItem('sinag-lms-tour-v3')==='1'}catch(e){return false}};
+const markTour=()=>{try{localStorage.setItem('sinag-lms-tour-v3','1')}catch(e){}};
