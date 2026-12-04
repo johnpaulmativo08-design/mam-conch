@@ -565,7 +565,8 @@ ul.plain li{margin:5px 0}
 .tb-who .av{background:var(--gold);color:var(--navy);width:34px;height:34px;font-weight:700}
 .tb-who small{color:#9FB3C8}
 .tb-who b,.tb-who small{white-space:nowrap}
-.tb .pop{right:28px}
+.tb .pop{right:28px;color:var(--text)}
+.tb .pop .muted{color:var(--muted)}
 .mnav{display:none}
 
 /* Home */
