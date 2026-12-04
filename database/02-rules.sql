@@ -32,7 +32,7 @@ begin;
 -- Numbering for new records, continuing after the sample data.
 create sequence public.tx_seq   start 459;
 create sequence public.ob_seq   start 41;
-create sequence public.book_seq start 10820;
+create sequence public.book_seq start 10960;
 
 -- ---------- helpers ----------
 

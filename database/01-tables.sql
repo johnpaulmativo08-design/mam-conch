@@ -210,13 +210,57 @@ insert into public.books (id, title, author, isbn, subject, publisher, pub_year,
   ('BK-10712', 'Database System Concepts',   'A. Silberschatz',     '978-0078022159', 'Information Technology', 'McGraw-Hill',   2019, 'C-03'),
   ('BK-10755', 'Principles of Marketing',    'Philip Kotler',       '978-0135766699', 'Business',               'Pearson',       2020, 'E-07'),
   ('BK-10790', 'Computer Networks',          'A. S. Tanenbaum',     '978-0132126953', 'Information Technology', 'Pearson',       2010, 'C-08'),
-  ('BK-10812', 'Financial Accounting',       'J. Weygandt',         '978-1119594604', 'Business',               'Wiley',         2019, 'E-02');
+  ('BK-10812', 'Financial Accounting',       'J. Weygandt',         '978-1119594604', 'Business',               'Wiley',         2019, 'E-02'),
+  -- added from Open Library
+  ('BK-10830', 'The Pragmatic Programmer', 'Andrew Hunt', '978-0132119177', 'Software Engineering', 'PEARSON INDIA', 1999, 'A-20'),
+  ('BK-10833', 'Code Complete', 'Steve McConnell', '978-0735691254', 'Software Engineering', 'Microsoft GmbH', 1993, 'A-21'),
+  ('BK-10836', 'Design Patterns', 'Erich Gamma', '978-0201485370', 'Software Engineering', 'AW', 1995, 'A-22'),
+  ('BK-10839', 'Refactoring', 'Martin Fowler', '978-0201485677', 'Software Engineering', 'Addison-Wesley Professional', 1999, 'A-23'),
+  ('BK-10842', 'Head First Java', 'Kathy Sierra', '978-0596004651', 'Software Engineering', 'O''Reilly Media', 2003, 'A-24'),
+  ('BK-10845', 'Python Crash Course', 'Eric Matthes', '978-1593279288', 'Software Engineering', 'No Starch Press', 2019, 'A-25'),
+  ('BK-10848', 'Eloquent JavaScript', 'Marijn Haverbeke', '978-1593276614', 'Software Engineering', 'No Starch Press, Incorporated', 2009, 'A-26'),
+  ('BK-10851', 'Structure and Interpretation of Computer Programs', 'Harold Abelson', '978-0070004221', 'Computer Science', 'MIT Press Ltd', 1985, 'B-20'),
+  ('BK-10854', 'Artificial Intelligence: A Modern Approach', 'Stuart J. Russell', '978-0130803023', 'Computer Science', 'CreateSpace Independent Publishing Platform', 1994, 'B-21'),
+  ('BK-10857', 'Computer Systems: A Programmer''s Perspective', 'Randal E. Bryant', '978-0134092669', 'Computer Science', 'Pearson', 2015, 'B-22'),
+  ('BK-10860', 'The C Programming Language', 'Brian W. Kernighan', '978-0133086232', 'Computer Science', 'Prentice Hall PTR', 1978, 'B-23'),
+  ('BK-10863', 'Operating System Concepts', 'Abraham Silberschatz', '978-0471364146', 'Information Technology', 'John Wiley and Sons (WIE)', 1988, 'C-20'),
+  ('BK-10866', 'Fundamentals of Database Systems', 'Ramez Elmasri', '978-0321122261', 'Information Technology', 'Pearson Education, Limited', 1989, 'C-21'),
+  ('BK-10869', 'Cryptography and Network Security', 'William Stallings', '978-0134444284', 'Information Technology', 'Pearson Education', 2006, 'C-22'),
+  ('BK-10872', 'Systems Analysis and Design', 'Kenneth E. Kendall', '978-0136089162', 'Information Technology', 'Pearson', 1988, 'C-23'),
+  ('BK-10875', 'Information Technology Project Management', 'Kathy Schwalbe', '978-0760011805', 'Information Technology', 'Course Technology', 1999, 'C-24'),
+  ('BK-10878', 'Don''t Make Me Think', 'Steve Krug', '978-0321965516', 'Design', 'New Riders Press', 2000, 'D-20'),
+  ('BK-10881', 'The Psychology of Everyday Things', 'Donald A. Norman', '978-0385267748', 'Design', 'Basic Books', 1988, 'D-21'),
+  ('BK-10884', 'About Face', 'Alan Cooper', '978-0470084113', 'Design', 'Wiley & Sons, Incorporated, John', 2007, 'D-22'),
+  ('BK-10887', 'Marketing Management', 'Philip Kotler', '978-0135561508', 'Business', 'Pearson College Div', 1973, 'E-20'),
+  ('BK-10890', 'Good to Great', 'Jim Collins', '978-0066620992', 'Business', 'HarperBusiness', 2001, 'E-21'),
+  ('BK-10893', 'The Lean Startup', 'Eric Ries', '978-1524762407', 'Business', 'Portfolio Penguin', 2011, 'E-22'),
+  ('BK-10896', 'Principles of Economics', 'N. Gregory Mankiw', '978-0030272547', 'Business', 'South-Western College Pub', 1998, 'E-23'),
+  ('BK-10899', 'Rich Dad, Poor Dad', 'Robert T. Kiyosaki', '978-1612681139', 'Business', 'Tian zi gong ye chu ban she', 1997, 'E-24'),
+  ('BK-10902', 'Zero to One', 'Peter Thiel', '978-0753555194', 'Business', 'Penguin Random House', 2001, 'E-25'),
+  ('BK-10905', 'The 7 Habits of Highly Effective People', 'Stephen R. Covey', '978-0768837339', 'Business', 'Zhong guo qing nian chu ban she', 1989, 'E-26'),
+  ('BK-10908', 'Accounting Principles', 'Jerry J. Weygandt', '978-0471579557', 'Business', 'John Wiley and Sons', 1987, 'E-27'),
+  ('BK-10911', 'Thinking, Fast and Slow', 'Daniel Kahneman', '978-0385676533', 'Psychology', 'Farrar, Straus & Giroux', 2011, 'F-20'),
+  ('BK-10914', 'Psychology', 'David G. Myers', '978-1429203609', 'Psychology', 'Worth Publishers', 1986, 'F-21'),
+  ('BK-10917', 'Influence', 'Robert B. Cialdini', '978-0321011473', 'Psychology', 'HarperCollins', 1983, 'F-22'),
+  ('BK-10920', 'Man''s Search for Meaning', 'Viktor E. Frankl', '978-0807067994', 'Psychology', 'Beacon Press', 2017, 'F-23'),
+  ('BK-10923', 'Abnormal Psychology', 'Ronald J. Comer', '978-0716757924', 'Psychology', 'Freeman', 1992, 'F-24'),
+  ('BK-10926', 'Social Psychology', 'David G. Myers', '978-0070913974', 'Psychology', 'McGraw-Hill Ryerson', 1983, 'F-25'),
+  ('BK-10929', 'The Man Who Mistook His Wife for a Hat', 'Oliver Sacks', '978-1555041984', 'Psychology', 'HarperCollings', 1980, 'F-26'),
+  ('BK-10932', 'Life-Span Development', 'John W. Santrock', '978-1259003066', 'Psychology', 'Mc Graw Hill Education', 1983, 'F-27'),
+  ('BK-10935', 'Hotel Operations Management', 'David K. Hayes', '978-0130995988', 'Hospitality Management', 'Pearson/Prentice Hall', 2004, 'G-20'),
+  ('BK-10938', 'Kitchen Confidential', 'Anthony Bourdain', '978-0060934910', 'Hospitality Management', 'Thorndike Press', 2000, 'G-21'),
+  ('BK-10941', 'Setting the Table', 'Danny Meyer', '978-0060742751', 'Hospitality Management', 'HarperCollins', 2006, 'G-22'),
+  ('BK-10944', 'Introduction to Hospitality', 'John R. Walker', '978-1282768826', 'Hospitality Management', 'Pearson', 2002, 'G-23'),
+  ('BK-10947', 'The Professional Chef', 'Culinary Institute of America', '978-0471322726', 'Hospitality Management', 'Natl Book Network', 1962, 'G-24'),
+  ('BK-10950', 'Salt, Fat, Acid, Heat', 'Samin Nosrat', '978-1782112303', 'Hospitality Management', 'Canongate Books', 2017, 'G-25'),
+  ('BK-10953', 'Tourism: Principles, Practices, Philosophies', 'Charles R. Goeldner', '978-0470440605', 'Hospitality Management', 'Wiley & Sons, Incorporated, John', 2003, 'G-26');
 
 -- Copies: every title starts with its copies on the shelf ...
 insert into public.copies (book_id, copy_code)
 select v.book_id, 'C-' || lpad(n::text, 2, '0')
 from (values ('BK-10234', 5), ('BK-10421', 6), ('BK-10567', 3), ('BK-10678', 2),
-             ('BK-10712', 4), ('BK-10755', 6), ('BK-10790', 3), ('BK-10812', 4)) v(book_id, total)
+             ('BK-10712', 4), ('BK-10755', 6), ('BK-10790', 3), ('BK-10812', 4),
+             ('BK-10830', 2), ('BK-10833', 3), ('BK-10836', 4), ('BK-10839', 5), ('BK-10842', 2), ('BK-10845', 3), ('BK-10848', 4), ('BK-10851', 5), ('BK-10854', 2), ('BK-10857', 3), ('BK-10860', 4), ('BK-10863', 5), ('BK-10866', 2), ('BK-10869', 3), ('BK-10872', 4), ('BK-10875', 5), ('BK-10878', 2), ('BK-10881', 3), ('BK-10884', 4), ('BK-10887', 5), ('BK-10890', 2), ('BK-10893', 3), ('BK-10896', 4), ('BK-10899', 5), ('BK-10902', 2), ('BK-10905', 3), ('BK-10908', 4), ('BK-10911', 5), ('BK-10914', 2), ('BK-10917', 3), ('BK-10920', 4), ('BK-10923', 5), ('BK-10926', 2), ('BK-10929', 3), ('BK-10932', 4), ('BK-10935', 5), ('BK-10938', 2), ('BK-10941', 3), ('BK-10944', 4), ('BK-10947', 5), ('BK-10950', 2), ('BK-10953', 3)) v(book_id, total)
 cross join generate_series(1, v.total) n;
 -- ... then the ones out on loan, missing or set aside.
 update public.copies set status = 'on_loan'

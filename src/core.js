@@ -68,7 +68,50 @@ const D={
   {id:'BK-10712',title:'Database System Concepts',author:'A. Silberschatz',isbn:'978-0078022159',cat:'Information Technology',pub:'McGraw-Hill',year:2019,shelf:'C-03',total:4,avail:4,color:'#264653'},
   {id:'BK-10755',title:'Principles of Marketing',author:'Philip Kotler',isbn:'978-0135766699',cat:'Business',pub:'Pearson',year:2020,shelf:'E-07',total:6,avail:6,color:'#6E3B2E'},
   {id:'BK-10790',title:'Computer Networks',author:'A. S. Tanenbaum',isbn:'978-0132126953',cat:'Information Technology',pub:'Pearson',year:2010,shelf:'C-08',total:3,avail:1,color:'#3B4A2E'},
-  {id:'BK-10812',title:'Financial Accounting',author:'J. Weygandt',isbn:'978-1119594604',cat:'Business',pub:'Wiley',year:2019,shelf:'E-02',total:4,avail:0,color:'#5A4A2A'}
+  {id:'BK-10812',title:'Financial Accounting',author:'J. Weygandt',isbn:'978-1119594604',cat:'Business',pub:'Wiley',year:2019,shelf:'E-02',total:4,avail:0,color:'#5A4A2A'},
+  // Added from Open Library (catalog data CC0; covers saved in assets/covers)
+  {id:"BK-10830",title:"The Pragmatic Programmer",author:"Andrew Hunt",isbn:"978-0132119177",cat:"Software Engineering",pub:"PEARSON INDIA",year:1999,shelf:"A-20",total:2,avail:2,color:"#183451"},
+  {id:"BK-10833",title:"Code Complete",author:"Steve McConnell",isbn:"978-0735691254",cat:"Software Engineering",pub:"Microsoft GmbH",year:1993,shelf:"A-21",total:3,avail:3,color:"#6B2F36"},
+  {id:"BK-10836",title:"Design Patterns",author:"Erich Gamma",isbn:"978-0201485370",cat:"Software Engineering",pub:"AW",year:1995,shelf:"A-22",total:4,avail:4,color:"#2E3B33"},
+  {id:"BK-10839",title:"Refactoring",author:"Martin Fowler",isbn:"978-0201485677",cat:"Software Engineering",pub:"Addison-Wesley Professional",year:1999,shelf:"A-23",total:5,avail:5,color:"#4B3F63"},
+  {id:"BK-10842",title:"Head First Java",author:"Kathy Sierra",isbn:"978-0596004651",cat:"Software Engineering",pub:"O'Reilly Media",year:2003,shelf:"A-24",total:2,avail:2,color:"#264653"},
+  {id:"BK-10845",title:"Python Crash Course",author:"Eric Matthes",isbn:"978-1593279288",cat:"Software Engineering",pub:"No Starch Press",year:2019,shelf:"A-25",total:3,avail:3,color:"#6E3B2E"},
+  {id:"BK-10848",title:"Eloquent JavaScript",author:"Marijn Haverbeke",isbn:"978-1593276614",cat:"Software Engineering",pub:"No Starch Press, Incorporated",year:2009,shelf:"A-26",total:4,avail:4,color:"#3B4A2E"},
+  {id:"BK-10851",title:"Structure and Interpretation of Computer Programs",author:"Harold Abelson",isbn:"978-0070004221",cat:"Computer Science",pub:"MIT Press Ltd",year:1985,shelf:"B-20",total:5,avail:5,color:"#5A4A2A"},
+  {id:"BK-10854",title:"Artificial Intelligence: A Modern Approach",author:"Stuart J. Russell",isbn:"978-0130803023",cat:"Computer Science",pub:"CreateSpace Independent Publishing Platform",year:1994,shelf:"B-21",total:2,avail:2,color:"#527A9B"},
+  {id:"BK-10857",title:"Computer Systems: A Programmer's Perspective",author:"Randal E. Bryant",isbn:"978-0134092669",cat:"Computer Science",pub:"Pearson",year:2015,shelf:"B-22",total:3,avail:3,color:"#5B3F2E"},
+  {id:"BK-10860",title:"The C Programming Language",author:"Brian W. Kernighan",isbn:"978-0133086232",cat:"Computer Science",pub:"Prentice Hall PTR",year:1978,shelf:"B-23",total:4,avail:4,color:"#183451"},
+  {id:"BK-10863",title:"Operating System Concepts",author:"Abraham Silberschatz",isbn:"978-0471364146",cat:"Information Technology",pub:"John Wiley and Sons (WIE)",year:1988,shelf:"C-20",total:5,avail:5,color:"#6B2F36"},
+  {id:"BK-10866",title:"Fundamentals of Database Systems",author:"Ramez Elmasri",isbn:"978-0321122261",cat:"Information Technology",pub:"Pearson Education, Limited",year:1989,shelf:"C-21",total:2,avail:2,color:"#2E3B33"},
+  {id:"BK-10869",title:"Cryptography and Network Security",author:"William Stallings",isbn:"978-0134444284",cat:"Information Technology",pub:"Pearson Education",year:2006,shelf:"C-22",total:3,avail:3,color:"#4B3F63"},
+  {id:"BK-10872",title:"Systems Analysis and Design",author:"Kenneth E. Kendall",isbn:"978-0136089162",cat:"Information Technology",pub:"Pearson",year:1988,shelf:"C-23",total:4,avail:4,color:"#264653"},
+  {id:"BK-10875",title:"Information Technology Project Management",author:"Kathy Schwalbe",isbn:"978-0760011805",cat:"Information Technology",pub:"Course Technology",year:1999,shelf:"C-24",total:5,avail:5,color:"#6E3B2E"},
+  {id:"BK-10878",title:"Don't Make Me Think",author:"Steve Krug",isbn:"978-0321965516",cat:"Design",pub:"New Riders Press",year:2000,shelf:"D-20",total:2,avail:2,color:"#3B4A2E"},
+  {id:"BK-10881",title:"The Psychology of Everyday Things",author:"Donald A. Norman",isbn:"978-0385267748",cat:"Design",pub:"Basic Books",year:1988,shelf:"D-21",total:3,avail:3,color:"#5A4A2A"},
+  {id:"BK-10884",title:"About Face",author:"Alan Cooper",isbn:"978-0470084113",cat:"Design",pub:"Wiley & Sons, Incorporated, John",year:2007,shelf:"D-22",total:4,avail:4,color:"#527A9B"},
+  {id:"BK-10887",title:"Marketing Management",author:"Philip Kotler",isbn:"978-0135561508",cat:"Business",pub:"Pearson College Div",year:1973,shelf:"E-20",total:5,avail:5,color:"#5B3F2E"},
+  {id:"BK-10890",title:"Good to Great",author:"Jim Collins",isbn:"978-0066620992",cat:"Business",pub:"HarperBusiness",year:2001,shelf:"E-21",total:2,avail:2,color:"#183451"},
+  {id:"BK-10893",title:"The Lean Startup",author:"Eric Ries",isbn:"978-1524762407",cat:"Business",pub:"Portfolio Penguin",year:2011,shelf:"E-22",total:3,avail:3,color:"#6B2F36"},
+  {id:"BK-10896",title:"Principles of Economics",author:"N. Gregory Mankiw",isbn:"978-0030272547",cat:"Business",pub:"South-Western College Pub",year:1998,shelf:"E-23",total:4,avail:4,color:"#2E3B33"},
+  {id:"BK-10899",title:"Rich Dad, Poor Dad",author:"Robert T. Kiyosaki",isbn:"978-1612681139",cat:"Business",pub:"Tian zi gong ye chu ban she",year:1997,shelf:"E-24",total:5,avail:5,color:"#4B3F63"},
+  {id:"BK-10902",title:"Zero to One",author:"Peter Thiel",isbn:"978-0753555194",cat:"Business",pub:"Penguin Random House",year:2001,shelf:"E-25",total:2,avail:2,color:"#264653"},
+  {id:"BK-10905",title:"The 7 Habits of Highly Effective People",author:"Stephen R. Covey",isbn:"978-0768837339",cat:"Business",pub:"Zhong guo qing nian chu ban she",year:1989,shelf:"E-26",total:3,avail:3,color:"#6E3B2E"},
+  {id:"BK-10908",title:"Accounting Principles",author:"Jerry J. Weygandt",isbn:"978-0471579557",cat:"Business",pub:"John Wiley and Sons",year:1987,shelf:"E-27",total:4,avail:4,color:"#3B4A2E"},
+  {id:"BK-10911",title:"Thinking, Fast and Slow",author:"Daniel Kahneman",isbn:"978-0385676533",cat:"Psychology",pub:"Farrar, Straus & Giroux",year:2011,shelf:"F-20",total:5,avail:5,color:"#5A4A2A"},
+  {id:"BK-10914",title:"Psychology",author:"David G. Myers",isbn:"978-1429203609",cat:"Psychology",pub:"Worth Publishers",year:1986,shelf:"F-21",total:2,avail:2,color:"#527A9B"},
+  {id:"BK-10917",title:"Influence",author:"Robert B. Cialdini",isbn:"978-0321011473",cat:"Psychology",pub:"HarperCollins",year:1983,shelf:"F-22",total:3,avail:3,color:"#5B3F2E"},
+  {id:"BK-10920",title:"Man's Search for Meaning",author:"Viktor E. Frankl",isbn:"978-0807067994",cat:"Psychology",pub:"Beacon Press",year:2017,shelf:"F-23",total:4,avail:4,color:"#183451"},
+  {id:"BK-10923",title:"Abnormal Psychology",author:"Ronald J. Comer",isbn:"978-0716757924",cat:"Psychology",pub:"Freeman",year:1992,shelf:"F-24",total:5,avail:5,color:"#6B2F36"},
+  {id:"BK-10926",title:"Social Psychology",author:"David G. Myers",isbn:"978-0070913974",cat:"Psychology",pub:"McGraw-Hill Ryerson",year:1983,shelf:"F-25",total:2,avail:2,color:"#2E3B33"},
+  {id:"BK-10929",title:"The Man Who Mistook His Wife for a Hat",author:"Oliver Sacks",isbn:"978-1555041984",cat:"Psychology",pub:"HarperCollings",year:1980,shelf:"F-26",total:3,avail:3,color:"#4B3F63"},
+  {id:"BK-10932",title:"Life-Span Development",author:"John W. Santrock",isbn:"978-1259003066",cat:"Psychology",pub:"Mc Graw Hill Education",year:1983,shelf:"F-27",total:4,avail:4,color:"#264653"},
+  {id:"BK-10935",title:"Hotel Operations Management",author:"David K. Hayes",isbn:"978-0130995988",cat:"Hospitality Management",pub:"Pearson/Prentice Hall",year:2004,shelf:"G-20",total:5,avail:5,color:"#6E3B2E"},
+  {id:"BK-10938",title:"Kitchen Confidential",author:"Anthony Bourdain",isbn:"978-0060934910",cat:"Hospitality Management",pub:"Thorndike Press",year:2000,shelf:"G-21",total:2,avail:2,color:"#3B4A2E"},
+  {id:"BK-10941",title:"Setting the Table",author:"Danny Meyer",isbn:"978-0060742751",cat:"Hospitality Management",pub:"HarperCollins",year:2006,shelf:"G-22",total:3,avail:3,color:"#5A4A2A"},
+  {id:"BK-10944",title:"Introduction to Hospitality",author:"John R. Walker",isbn:"978-1282768826",cat:"Hospitality Management",pub:"Pearson",year:2002,shelf:"G-23",total:4,avail:4,color:"#527A9B"},
+  {id:"BK-10947",title:"The Professional Chef",author:"Culinary Institute of America",isbn:"978-0471322726",cat:"Hospitality Management",pub:"Natl Book Network",year:1962,shelf:"G-24",total:5,avail:5,color:"#5B3F2E"},
+  {id:"BK-10950",title:"Salt, Fat, Acid, Heat",author:"Samin Nosrat",isbn:"978-1782112303",cat:"Hospitality Management",pub:"Canongate Books",year:2017,shelf:"G-25",total:2,avail:2,color:"#183451"},
+  {id:"BK-10953",title:"Tourism: Principles, Practices, Philosophies",author:"Charles R. Goeldner",isbn:"978-0470440605",cat:"Hospitality Management",pub:"Wiley & Sons, Incorporated, John",year:2003,shelf:"G-26",total:3,avail:3,color:"#6B2F36"}
  ],
  loans:[
   {tx:'TX-2026-0451',sid:'202614996',book:'BK-10421',copy:'C-02',out:'19 Oct 2026',due:'2 Nov 2026',late:14},
@@ -99,6 +142,7 @@ const D={
 };
 // Book covers and photos are saved in the project (assets/) so the site works offline.
 const COVERS={'BK-10234':'assets/covers/BK-10234.jpg','BK-10421':'assets/covers/BK-10421.jpg','BK-10567':'assets/covers/BK-10567.jpg','BK-10678':'assets/covers/BK-10678.jpg','BK-10712':'assets/covers/BK-10712.jpg','BK-10755':'assets/covers/BK-10755.jpg','BK-10790':'assets/covers/BK-10790.jpg'};
+D.books.forEach(b=>{if(/^BK-10(8[3-9]\d|9\d\d)$/.test(b.id))COVERS[b.id]='assets/covers/'+b.id+'.jpg'});
 D.books.forEach(b=>{if(COVERS[b.id])b.cover=COVERS[b.id]});
 
 // ================= Library rules (unchanged business logic) =================
