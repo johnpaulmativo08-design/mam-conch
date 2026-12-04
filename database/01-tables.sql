@@ -283,8 +283,8 @@ join public.copies c on c.book_id = v.book_id and c.copy_code = v.copy_code;
 insert into public.obligations (id, student_id, book_id, loan_tx, type, status, due_on, required_action, resolved_on) values
   ('OB-0029', '202614138', 'BK-10567', 'TX-2026-0457', 'Unreturned Book', 'Resolved', '2026-11-30', 'Book returned on 15 Nov 2026.', '2026-11-15'),
   ('OB-0031', '202614996', 'BK-10421', 'TX-2026-0451', 'Overdue Book',    'Resolved', '2026-11-02', 'Book returned on 15 Nov 2026.', '2026-11-15'),
-  ('OB-0035', '202614148', 'BK-10678', null,           'Missing Book',    'Pending',  '2026-10-12', 'Replace the book or settle its replacement cost at the cashier.', null),
-  ('OB-0036', '202614148', 'BK-10790', null,           'Damaged Book',    'Pending',  '2026-11-05', 'Settle the repair cost or replace the copy.', null),
+  ('OB-0035', '202614148', 'BK-10678', null,           'Missing Book',    'Resolved', '2026-10-12', 'Replacement copy received on 15 Nov 2026.', '2026-11-15'),
+  ('OB-0036', '202614148', 'BK-10790', null,           'Damaged Book',    'Resolved', '2026-11-05', 'Repair cost settled on 15 Nov 2026.', '2026-11-15'),
   ('OB-0022', '202614067', 'BK-10712', null,           'Damaged Book',    'Resolved', '2026-10-20', 'Settled on 5 Nov 2026.', '2026-11-05');
 
 -- The one clearance already sent: Jaimeeluz, Cleared (matches the SIS).
