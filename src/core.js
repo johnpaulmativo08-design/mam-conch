@@ -156,7 +156,7 @@ function actionItems(){
 // ================= State =================
 const blankCo=()=>({q:'',phase:'idle',sid:null,matches:[],picks:[],bq:'',outage:false,fail:false,saving:false,result:null,err:''});
 const blankCi=()=>({q:'',phase:'idle',tx:null,matches:[],cond:null,notes:'',err:'',saving:false,result:null});
-const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,tour:null,demo:false,collapsed:false,navOpen:false,menu:null,desk:{tab:'borrow'},gq:'',gqOpen:false,
+const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,demo:false,collapsed:false,navOpen:false,menu:null,desk:{tab:'borrow'},gq:'',gqOpen:false,
  login:{email:CLOUD?'':'librarian@sinag.edu.ph',pw:CLOUD?'':'demo1234',show:false,err:'',busy:false,forgot:false,sent:false},
  co:blankCo(),ci:blankCi(),
  stu:{q:'',course:'All',cl:'All',profile:null,ref:'idle',sim:'normal'},
@@ -249,7 +249,7 @@ function globalSearch(){
 }
 function popover(){
  if(S.pop==='notif'){const a=actionItems();return `<div class="pop" role="dialog" aria-label="Notifications"><div class="pop-h"><h3>Needs attention</h3><button class="link" data-a="go" data-v="attention">View all</button></div>${a.length?a.slice(0,6).map(x=>`<button class="pi" data-a="${x.act}" data-v="${esc(x.v)}">${badge(x.k==='r'?'Overdue':x.k==='a'?'Pending':'Borrowed',x.tag)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(''):'<div class="empty"><b>Nothing needs attention</b></div>'}</div>`}
- return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi" role="menuitem" data-a="go" data-v="help">${ic('help',16)}Help & guidelines</button><button class="pi" role="menuitem" data-a="tourstart">${ic('dash',16)}Replay the tour</button><button class="pi" role="menuitem" data-a="demo">${ic('flask',16)}Demo controls: ${S.demo?'On':'Off'}</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
+ return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi" role="menuitem" data-a="go" data-v="help">${ic('help',16)}Help & guidelines</button><button class="pi" role="menuitem" data-a="demo">${ic('flask',16)}Demo controls: ${S.demo?'On':'Off'}</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
 }
 
 // ================= Sign-in =================
@@ -262,16 +262,4 @@ function loginView(){
  return `<div class="login"><section class="id"><div class="crest"><img src="${SEAL}" alt="Sinag University seal"><span><b>Sinag University</b><small>University Library</small></span></div><div><h1>Library Management System</h1><div class="rule"></div><p>Circulation, catalog, student records and library clearance for the Sinag University Library.</p><ul><li>${ic('out',16)}Process borrowing and returns at the circulation desk</li><li>${ic('cert',16)}Decide library clearance and send it to the SIS</li><li>${ic('book',16)}Maintain catalog and holdings records</li></ul></div><small class="lfoot">Student records are provided by the Student Information System.</small></section><section class="fm">${f}</section></div>`;
 }
 
-// ================= First-run tour =================
-const TOUR=[
- {sel:null,t:'Welcome to the library system',b:'A one-minute tour of where things are. Skip it now and replay it any time from Help & guidelines or your account menu.'},
- {sel:'.tnav',t:'The main menu',b:'Home, Circulation (borrowing, returning, current loans), Books, Students, Clearance and Reports. The red number on Clearance counts results the SIS has not received yet.'},
- {sel:'.circ',t:'The circulation bar',b:'Pick Borrow, Return, Find student, Search catalog or Clearance, then scan or type and press Continue. F2 to F6 jump straight to each tab.'},
- {sel:'#gsearch',t:'Search everything from here',b:'Type a student name or number, a book title, author or ISBN, or a transaction ID. Press / to jump here from anywhere.'},
- 
- {sel:'#attn',t:'Needs attention',b:'Overdue books, missing and damaged items, and clearance results the SIS has not received, most urgent first. Each has a button to resolve it.'},
- {sel:'[data-tour="help"]',t:'Help is always here',b:'Step-by-step procedures, library rules and what every status means.'}
-];
-function tourCard(){const i=S.tour.i,t=TOUR[i],n=TOUR.length;return `<div class="tourcard" role="dialog" aria-labelledby="tt" aria-describedby="tb"><div class="prog" aria-hidden="true">${TOUR.map((x,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><p class="k">Quick tour · ${i+1} of ${n}</p><h2 id="tt">${t.t}</h2><p id="tb">${t.b}</p><div class="row between"><button class="link" data-a="tourskip">Skip tour</button><span class="row">${i?'<button class="btn btn-sm" data-a="tourback">Back</button>':''}<button class="btn btn-pri btn-sm" data-a="tournext">${i===n-1?'Finish':i?'Next':'Start tour'}</button></span></div></div>`}
-const tourSeen=()=>{try{return localStorage.getItem('sinag-lms-tour-v3')==='1'}catch(e){return false}};
-const markTour=()=>{try{localStorage.setItem('sinag-lms-tour-v3','1')}catch(e){}};
+

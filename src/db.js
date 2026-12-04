@@ -57,7 +57,7 @@ function bootCloud(){
  S.booting=true;
  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){S.login.recovery=true;S.authed=false;S.booting=false;render()}});
  sb.auth.getSession().then(async({data})=>{
-  if(data.session&&!S.login.recovery){try{await afterAuth(data.session.user);let h=location.hash.slice(1);if(!tourSeen()){h='dashboard';S.tour={i:0}}S.booting=false;go(VIEWS.includes(h)?h:'dashboard');return}catch(e){S.login.err=e.message}}
+  if(data.session&&!S.login.recovery){try{await afterAuth(data.session.user);let h=location.hash.slice(1);S.booting=false;go(VIEWS.includes(h)?h:'dashboard');return}catch(e){S.login.err=e.message}}
   S.booting=false;render();
  });
  document.addEventListener('visibilitychange',()=>{if(S.authed&&document.visibilityState==='visible'&&!S.modal)refresh()});

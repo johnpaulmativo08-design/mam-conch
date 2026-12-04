@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sinag Library LMS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
 <style>
+/* Fonts saved in assets/fonts so the site works offline (Inter and Source Serif 4, SIL Open Font License). */
+@font-face{font-family:'Inter';font-style:normal;font-weight:200 900;font-display:swap;src:url('assets/fonts/Inter-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Inter';font-style:normal;font-weight:200 900;font-display:swap;src:url('assets/fonts/Inter-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:swap;src:url('assets/fonts/SourceSerif4-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:swap;src:url('assets/fonts/SourceSerif4-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 /* Sinag University Library — design system v3
    Navy identity, blue for action, champagne gold as a sparing accent, white working surfaces.
    Semantic colours are kept separate from the brand palette. Single light theme by design. */
@@ -693,7 +696,7 @@ ul.plain li{margin:5px 0}
 
 </style>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>if(window.LMS_CONFIG&&LMS_CONFIG.supabaseUrl)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 </head><body>
 <div id="app"></div>
 <script>
@@ -855,7 +858,7 @@ function actionItems(){
 // ================= State =================
 const blankCo=()=>({q:'',phase:'idle',sid:null,matches:[],picks:[],bq:'',outage:false,fail:false,saving:false,result:null,err:''});
 const blankCi=()=>({q:'',phase:'idle',tx:null,matches:[],cond:null,notes:'',err:'',saving:false,result:null});
-const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,tour:null,demo:false,collapsed:false,navOpen:false,menu:null,desk:{tab:'borrow'},gq:'',gqOpen:false,
+const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,demo:false,collapsed:false,navOpen:false,menu:null,desk:{tab:'borrow'},gq:'',gqOpen:false,
  login:{email:CLOUD?'':'librarian@sinag.edu.ph',pw:CLOUD?'':'demo1234',show:false,err:'',busy:false,forgot:false,sent:false},
  co:blankCo(),ci:blankCi(),
  stu:{q:'',course:'All',cl:'All',profile:null,ref:'idle',sim:'normal'},
@@ -948,7 +951,7 @@ function globalSearch(){
 }
 function popover(){
  if(S.pop==='notif'){const a=actionItems();return `<div class="pop" role="dialog" aria-label="Notifications"><div class="pop-h"><h3>Needs attention</h3><button class="link" data-a="go" data-v="attention">View all</button></div>${a.length?a.slice(0,6).map(x=>`<button class="pi" data-a="${x.act}" data-v="${esc(x.v)}">${badge(x.k==='r'?'Overdue':x.k==='a'?'Pending':'Borrowed',x.tag)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(''):'<div class="empty"><b>Nothing needs attention</b></div>'}</div>`}
- return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi" role="menuitem" data-a="go" data-v="help">${ic('help',16)}Help & guidelines</button><button class="pi" role="menuitem" data-a="tourstart">${ic('dash',16)}Replay the tour</button><button class="pi" role="menuitem" data-a="demo">${ic('flask',16)}Demo controls: ${S.demo?'On':'Off'}</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
+ return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi" role="menuitem" data-a="go" data-v="help">${ic('help',16)}Help & guidelines</button><button class="pi" role="menuitem" data-a="demo">${ic('flask',16)}Demo controls: ${S.demo?'On':'Off'}</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
 }
 
 // ================= Sign-in =================
@@ -961,19 +964,7 @@ function loginView(){
  return `<div class="login"><section class="id"><div class="crest"><img src="${SEAL}" alt="Sinag University seal"><span><b>Sinag University</b><small>University Library</small></span></div><div><h1>Library Management System</h1><div class="rule"></div><p>Circulation, catalog, student records and library clearance for the Sinag University Library.</p><ul><li>${ic('out',16)}Process borrowing and returns at the circulation desk</li><li>${ic('cert',16)}Decide library clearance and send it to the SIS</li><li>${ic('book',16)}Maintain catalog and holdings records</li></ul></div><small class="lfoot">Student records are provided by the Student Information System.</small></section><section class="fm">${f}</section></div>`;
 }
 
-// ================= First-run tour =================
-const TOUR=[
- {sel:null,t:'Welcome to the library system',b:'A one-minute tour of where things are. Skip it now and replay it any time from Help & guidelines or your account menu.'},
- {sel:'.tnav',t:'The main menu',b:'Home, Circulation (borrowing, returning, current loans), Books, Students, Clearance and Reports. The red number on Clearance counts results the SIS has not received yet.'},
- {sel:'.circ',t:'The circulation bar',b:'Pick Borrow, Return, Find student, Search catalog or Clearance, then scan or type and press Continue. F2 to F6 jump straight to each tab.'},
- {sel:'#gsearch',t:'Search everything from here',b:'Type a student name or number, a book title, author or ISBN, or a transaction ID. Press / to jump here from anywhere.'},
- 
- {sel:'#attn',t:'Needs attention',b:'Overdue books, missing and damaged items, and clearance results the SIS has not received, most urgent first. Each has a button to resolve it.'},
- {sel:'[data-tour="help"]',t:'Help is always here',b:'Step-by-step procedures, library rules and what every status means.'}
-];
-function tourCard(){const i=S.tour.i,t=TOUR[i],n=TOUR.length;return `<div class="tourcard" role="dialog" aria-labelledby="tt" aria-describedby="tb"><div class="prog" aria-hidden="true">${TOUR.map((x,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><p class="k">Quick tour · ${i+1} of ${n}</p><h2 id="tt">${t.t}</h2><p id="tb">${t.b}</p><div class="row between"><button class="link" data-a="tourskip">Skip tour</button><span class="row">${i?'<button class="btn btn-sm" data-a="tourback">Back</button>':''}<button class="btn btn-pri btn-sm" data-a="tournext">${i===n-1?'Finish':i?'Next':'Start tour'}</button></span></div></div>`}
-const tourSeen=()=>{try{return localStorage.getItem('sinag-lms-tour-v3')==='1'}catch(e){return false}};
-const markTour=()=>{try{localStorage.setItem('sinag-lms-tour-v3','1')}catch(e){}};
+
 
 // ================= Dashboard =================
 const DESK={
@@ -1272,7 +1263,7 @@ function help(){
   ['Archive a book','go','books',['Open the book’s record in Books.','Return any copies still on loan.','Select Archive and confirm.','The title leaves borrowing and the active catalog; its history stays. Use Restore to bring it back.']],
   ['Find a student or book','go','dashboard',['Use the search box at the top of every page (press /).','Search by student name or number, book title, author, ISBN or transaction ID.','Select a result to open the record.']]];
  const labels=[['Available','At least one copy is on the shelf.'],['Unavailable','No copies on the shelf right now.'],['Archived','Withdrawn from normal use. History is kept; the title cannot be borrowed.'],['Borrowed','Borrowed and not yet due.'],['Overdue','Past the due date. Blocks borrowing and clearance.'],['Pending','An obligation not yet settled, or (in the SIS) no library decision sent yet.'],['Damaged','Returned damaged; an obligation is open or was settled.'],['Missing','Reported lost; replacement is required.'],['Resolved','The obligation has been settled.'],['Cleared','No library obligations.'],['Not Cleared','At least one library obligation is open.']];
- return phead([['Dashboard','dashboard'],'Help & guidelines'],'Help & guidelines','Procedures, library rules and what each status means.',`<button class="btn" data-a="tourstart">Replay the tour</button>`)+
+ return phead([['Dashboard','dashboard'],'Help & guidelines'],'Help & guidelines','Procedures, library rules and what each status means.','')+
  `<div class="grid g-2-1"><div class="stack">`+panel('Procedures',how.map((x,i)=>`<details class="howto"${i?'':' open'}><summary>${x[0]}</summary><div class="in"><ol>${x[3].map(t=>`<li>${t}</li>`).join('')}</ol><button class="btn btn-sm" data-a="${x[1]}" data-v="${x[2]}">Open ${x[0].toLowerCase()}</button></div></details>`).join(''),{flush:1})+
  panel('Status labels',table('labels',[{label:'Label'},{label:'Meaning'}],labels.map(l=>({sv:[],cells:[badge(l[0]),l[1]]})),{nopager:1,caption:'Status labels'}),{flush:1})+`</div><div class="stack">`+
  panel('Library rules',`<ul class="plain"><li>Loans last <b>${LOAN_DAYS} days</b>.</li><li>A student may hold at most <b>${MAX_LOANS} books</b>.</li><li>One copy per title per student.</li><li>An overdue book or an unsettled missing or damaged item <b>blocks borrowing</b>.</li><li>Clearance requires no unreturned, overdue, missing or damaged books.</li><li>Clearance week: <b>16–27 November 2026</b>.</li></ul>`)+
@@ -1351,7 +1342,7 @@ function bootCloud(){
  S.booting=true;
  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){S.login.recovery=true;S.authed=false;S.booting=false;render()}});
  sb.auth.getSession().then(async({data})=>{
-  if(data.session&&!S.login.recovery){try{await afterAuth(data.session.user);let h=location.hash.slice(1);if(!tourSeen()){h='dashboard';S.tour={i:0}}S.booting=false;go(VIEWS.includes(h)?h:'dashboard');return}catch(e){S.login.err=e.message}}
+  if(data.session&&!S.login.recovery){try{await afterAuth(data.session.user);let h=location.hash.slice(1);S.booting=false;go(VIEWS.includes(h)?h:'dashboard');return}catch(e){S.login.err=e.message}}
   S.booting=false;render();
  });
  document.addEventListener('visibilitychange',()=>{if(S.authed&&document.visibilityState==='visible'&&!S.modal)refresh()});
@@ -1402,11 +1393,9 @@ function render(){
  const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
  let html=!S.authed?loginView():S.view==='sis'?sisView():shell((VIEW[S.view]||dashboard)());
  if(S.modal)html+=S.modal.html();
- if(S.tour&&S.authed)html+=tourCard();
  if(S.toast)html+=`<div class="toast ${S.toast.k||''}" role="status" aria-live="polite"><div style="flex:1"><b>${S.toast.title}</b><p>${S.toast.msg}</p></div><button class="iconbtn" data-a="toastx" aria-label="Dismiss notification">${ic('x',16)}</button></div>`;
  app.className=S.demo?'demo-on':'';app.innerHTML=html;
  if(fid){const el=document.getElementById(fid);if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&!el.disabled){el.focus({preventScroll:true});try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
- if(S.tour&&S.authed){const t=TOUR[S.tour.i];if(t.sel){const te=app.querySelector(t.sel);if(te){te.classList.add('tour-hi');te.scrollIntoView({block:'nearest'})}}if(!fid){const b=app.querySelector('.tourcard .btn-pri');if(b)b.focus({preventScroll:true})}}
 }
 function openModal(fn){S.modal={html:fn};render();const f=app.querySelector('.modal input:not([disabled]),.modal select,.modal textarea,.modal .modal-f .btn-pri,.modal button');if(f)f.focus()}
 function closeModal(){S.modal=null;render()}
@@ -1460,7 +1449,7 @@ function resolveOb(id){if(CLOUD){cloudResolve(id);return}const o=D.obl.find(x=>x
 
 // ================= Actions =================
 const A={
- go(v){S.tour=null;S.cat.detail=null;S.stu.profile=null;if(S.ci.result)S.ci=blankCi();if(S.co.result)S.co=blankCo();S.modal=null;go(v)},
+ go(v){S.cat.detail=null;S.stu.profile=null;if(S.ci.result)S.ci=blankCi();if(S.co.result)S.co=blankCo();S.modal=null;go(v)},
  filtergo(v){const[p,f]=v.split('|');if(p==='loans')S.lo.st=f;if(p==='history')S.hi.type=f;if(p==='clearance'){S.cl.sync=f;S.cl.dec='All'}S.pg={};A.go(p)},
  clfilter(v){S.cl.sync=v;if(v==='All')S.cl.dec='All';S.pg={};S.modal=null;if(S.view!=='clearance')A.go('clearance');else render()},
  cldec(v){S.cl.dec=v;S.cl.sync='All';S.pg={};render()},
@@ -1470,7 +1459,7 @@ const A={
  navopen(){S.navOpen=true;render();const n=app.querySelector('.side .nav');if(n)n.focus()},navclose(){S.navOpen=false;render()},
  collapse(){S.collapsed=!S.collapsed;render()},
  demo(){S.demo=!S.demo;toast('b',S.demo?'Demo controls on':'Demo controls off',S.demo?'Switches that simulate SIS failures and save errors now appear on the relevant pages.':'The simulation switches are hidden.');render()},
- logout(){if(CLOUD)sb.auth.signOut();S.authed=false;S.pop=null;S.login.busy=false;S.login.err='';S.tour=null;render()},
+ logout(){if(CLOUD)sb.auth.signOut();S.authed=false;S.pop=null;S.login.busy=false;S.login.err='';render()},
  pwshow(){S.login.email=val('le');S.login.pw=document.getElementById('lp').value;S.login.show=!S.login.show;render();focusId('lp')},
  forgoton(){S.login.forgot=true;S.login.sent=false;render()},forgotoff(){S.login.forgot=false;render()},
  toastx(){S.toast=null;render()},close:closeModal,
@@ -1533,10 +1522,6 @@ const A={
  testapi(){S.apiTest='busy';render();setTimeout(()=>{S.apiTest='ok';log('GET','/api/health','200',120);toast('','Connection OK','The SIS answered in 120 ms.');render()},900)},
  // SIS demo
  sistab(t){S.sis.tab=t;S.sis.sid=null;S.navOpen=false;render();window.scrollTo(0,0)},sisopen(id){S.sis.sid=id;render();window.scrollTo(0,0)},
- // tour
- tournext(){if(S.tour.i>=TOUR.length-1){S.tour=null;markTour()}else S.tour.i++;render()},
- tourback(){if(S.tour.i>0)S.tour.i--;render()},tourskip(){S.tour=null;markTour();render()},
- tourstart(){S.modal=null;S.pop=null;S.co.result=null;go('dashboard');S.tour={i:0};render()}
 };
 function dirty(){const b=bk(S.bookEdit);return ['title','author','isbn','shelf'].some(k=>val('f_'+k)!==String(b[k]))||val('f_total')!==String(b.total)}
 
@@ -1559,12 +1544,12 @@ document.addEventListener('keydown',e=>{
  const FK={F2:'borrow',F3:'return',F4:'student',F5:'catalog',F6:'clearance'};
  if(FK[e.key]&&S.authed&&S.view!=='sis'&&!S.modal){e.preventDefault();S.desk.tab=FK[e.key];if(S.view!=='dashboard')A.go('dashboard');else render();focusId('desk-q');return}
  if(e.key==='Escape'&&S.menu){S.menu=null;render();return}
- if(e.key==='Escape'){if(S.tour){S.tour=null;markTour();render()}else if(S.modal)closeModal();else if(S.pop){S.pop=null;render()}else if(S.gqOpen){S.gqOpen=false;render()}else if(S.navOpen){S.navOpen=false;render()}return}
+ if(e.key==='Escape'){if(S.modal)closeModal();else if(S.pop){S.pop=null;render()}else if(S.gqOpen){S.gqOpen=false;render()}else if(S.navOpen){S.navOpen=false;render()}return}
  if(e.key==='Enter'&&e.target.matches('tr[data-a]')){e.preventDefault();e.target.click()}
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();const a=e.target.dataset.a;
- if(a==='login'){const L=S.login;L.email=val('le');L.pw=document.getElementById('lp').value;L.err='';if(!L.email||!L.pw){L.err='Enter your email and password.';render();return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)){L.err='Enter a complete email address, for example name@sinag.edu.ph.';render();focusId('le');return}L.busy=true;render();if(CLOUD){cloudSignIn(L.email,L.pw).then(()=>{L.busy=false;L.pw='';let h=location.hash.slice(1);if(!tourSeen()){h='dashboard';S.tour={i:0}}go(VIEWS.includes(h)?h:'dashboard')}).catch(e=>{L.busy=false;L.err=e.message;render();focusId('lp')});return}setTimeout(()=>{L.busy=false;if(L.pw!=='demo1234'){L.err='The email or password is incorrect. Try again or reset your password.';render();focusId('lp');return}S.authed=true;let h=location.hash.slice(1);if(!tourSeen()){h='dashboard';S.tour={i:0}}go(VIEWS.includes(h)?h:'dashboard')},700)}
+ if(a==='login'){const L=S.login;L.email=val('le');L.pw=document.getElementById('lp').value;L.err='';if(!L.email||!L.pw){L.err='Enter your email and password.';render();return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)){L.err='Enter a complete email address, for example name@sinag.edu.ph.';render();focusId('le');return}L.busy=true;render();if(CLOUD){cloudSignIn(L.email,L.pw).then(()=>{L.busy=false;L.pw='';let h=location.hash.slice(1);go(VIEWS.includes(h)?h:'dashboard')}).catch(e=>{L.busy=false;L.err=e.message;render();focusId('lp')});return}setTimeout(()=>{L.busy=false;if(L.pw!=='demo1234'){L.err='The email or password is incorrect. Try again or reset your password.';render();focusId('lp');return}S.authed=true;let h=location.hash.slice(1);go(VIEWS.includes(h)?h:'dashboard')},700)}
  if(a==='newpw'){const L=S.login,p1=document.getElementById('np1').value,p2=document.getElementById('np2').value;L.err='';if(p1.length<8){L.err='Use at least 8 characters.';render();return}if(p1!==p2){L.err='The two passwords do not match.';render();return}L.busy=true;render();sb.auth.updateUser({password:p1}).then(async({data,error})=>{L.busy=false;if(error){L.err=error.message;render();return}L.recovery=false;try{await afterAuth(data.user);toast('','Password updated','You are signed in.');go('dashboard')}catch(e){L.err=e.message;render()}})}
  if(a==='forgot'){if(CLOUD){const em=val('fe');S.login.email=em;sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(({error})=>{if(error)toast('r','Could not send the link',esc(error.message));else S.login.sent=true;render()});return}S.login.sent=true;render()}
  if(a==='gsearch'){const h=searchHits(S.gq);if(h&&h.n){const t=h.s[0]?['stuopen',h.s[0]]:h.b[0]?['bookview',h.b[0].id]:['retopen',h.l[0].tx];S.gq='';S.gqOpen=false;A[t[0]](t[1])}}

@@ -5,11 +5,9 @@ function render(){
  const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
  let html=!S.authed?loginView():S.view==='sis'?sisView():shell((VIEW[S.view]||dashboard)());
  if(S.modal)html+=S.modal.html();
- if(S.tour&&S.authed)html+=tourCard();
  if(S.toast)html+=`<div class="toast ${S.toast.k||''}" role="status" aria-live="polite"><div style="flex:1"><b>${S.toast.title}</b><p>${S.toast.msg}</p></div><button class="iconbtn" data-a="toastx" aria-label="Dismiss notification">${ic('x',16)}</button></div>`;
  app.className=S.demo?'demo-on':'';app.innerHTML=html;
  if(fid){const el=document.getElementById(fid);if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&!el.disabled){el.focus({preventScroll:true});try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(e){}}}
- if(S.tour&&S.authed){const t=TOUR[S.tour.i];if(t.sel){const te=app.querySelector(t.sel);if(te){te.classList.add('tour-hi');te.scrollIntoView({block:'nearest'})}}if(!fid){const b=app.querySelector('.tourcard .btn-pri');if(b)b.focus({preventScroll:true})}}
 }
 function openModal(fn){S.modal={html:fn};render();const f=app.querySelector('.modal input:not([disabled]),.modal select,.modal textarea,.modal .modal-f .btn-pri,.modal button');if(f)f.focus()}
 function closeModal(){S.modal=null;render()}
@@ -63,7 +61,7 @@ function resolveOb(id){if(CLOUD){cloudResolve(id);return}const o=D.obl.find(x=>x
 
 // ================= Actions =================
 const A={
- go(v){S.tour=null;S.cat.detail=null;S.stu.profile=null;if(S.ci.result)S.ci=blankCi();if(S.co.result)S.co=blankCo();S.modal=null;go(v)},
+ go(v){S.cat.detail=null;S.stu.profile=null;if(S.ci.result)S.ci=blankCi();if(S.co.result)S.co=blankCo();S.modal=null;go(v)},
  filtergo(v){const[p,f]=v.split('|');if(p==='loans')S.lo.st=f;if(p==='history')S.hi.type=f;if(p==='clearance'){S.cl.sync=f;S.cl.dec='All'}S.pg={};A.go(p)},
  clfilter(v){S.cl.sync=v;if(v==='All')S.cl.dec='All';S.pg={};S.modal=null;if(S.view!=='clearance')A.go('clearance');else render()},
  cldec(v){S.cl.dec=v;S.cl.sync='All';S.pg={};render()},
@@ -73,7 +71,7 @@ const A={
  navopen(){S.navOpen=true;render();const n=app.querySelector('.side .nav');if(n)n.focus()},navclose(){S.navOpen=false;render()},
  collapse(){S.collapsed=!S.collapsed;render()},
  demo(){S.demo=!S.demo;toast('b',S.demo?'Demo controls on':'Demo controls off',S.demo?'Switches that simulate SIS failures and save errors now appear on the relevant pages.':'The simulation switches are hidden.');render()},
- logout(){if(CLOUD)sb.auth.signOut();S.authed=false;S.pop=null;S.login.busy=false;S.login.err='';S.tour=null;render()},
+ logout(){if(CLOUD)sb.auth.signOut();S.authed=false;S.pop=null;S.login.busy=false;S.login.err='';render()},
  pwshow(){S.login.email=val('le');S.login.pw=document.getElementById('lp').value;S.login.show=!S.login.show;render();focusId('lp')},
  forgoton(){S.login.forgot=true;S.login.sent=false;render()},forgotoff(){S.login.forgot=false;render()},
  toastx(){S.toast=null;render()},close:closeModal,
@@ -136,10 +134,6 @@ const A={
  testapi(){S.apiTest='busy';render();setTimeout(()=>{S.apiTest='ok';log('GET','/api/health','200',120);toast('','Connection OK','The SIS answered in 120 ms.');render()},900)},
  // SIS demo
  sistab(t){S.sis.tab=t;S.sis.sid=null;S.navOpen=false;render();window.scrollTo(0,0)},sisopen(id){S.sis.sid=id;render();window.scrollTo(0,0)},
- // tour
- tournext(){if(S.tour.i>=TOUR.length-1){S.tour=null;markTour()}else S.tour.i++;render()},
- tourback(){if(S.tour.i>0)S.tour.i--;render()},tourskip(){S.tour=null;markTour();render()},
- tourstart(){S.modal=null;S.pop=null;S.co.result=null;go('dashboard');S.tour={i:0};render()}
 };
 function dirty(){const b=bk(S.bookEdit);return ['title','author','isbn','shelf'].some(k=>val('f_'+k)!==String(b[k]))||val('f_total')!==String(b.total)}
 
@@ -162,12 +156,12 @@ document.addEventListener('keydown',e=>{
  const FK={F2:'borrow',F3:'return',F4:'student',F5:'catalog',F6:'clearance'};
  if(FK[e.key]&&S.authed&&S.view!=='sis'&&!S.modal){e.preventDefault();S.desk.tab=FK[e.key];if(S.view!=='dashboard')A.go('dashboard');else render();focusId('desk-q');return}
  if(e.key==='Escape'&&S.menu){S.menu=null;render();return}
- if(e.key==='Escape'){if(S.tour){S.tour=null;markTour();render()}else if(S.modal)closeModal();else if(S.pop){S.pop=null;render()}else if(S.gqOpen){S.gqOpen=false;render()}else if(S.navOpen){S.navOpen=false;render()}return}
+ if(e.key==='Escape'){if(S.modal)closeModal();else if(S.pop){S.pop=null;render()}else if(S.gqOpen){S.gqOpen=false;render()}else if(S.navOpen){S.navOpen=false;render()}return}
  if(e.key==='Enter'&&e.target.matches('tr[data-a]')){e.preventDefault();e.target.click()}
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();const a=e.target.dataset.a;
- if(a==='login'){const L=S.login;L.email=val('le');L.pw=document.getElementById('lp').value;L.err='';if(!L.email||!L.pw){L.err='Enter your email and password.';render();return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)){L.err='Enter a complete email address, for example name@sinag.edu.ph.';render();focusId('le');return}L.busy=true;render();if(CLOUD){cloudSignIn(L.email,L.pw).then(()=>{L.busy=false;L.pw='';let h=location.hash.slice(1);if(!tourSeen()){h='dashboard';S.tour={i:0}}go(VIEWS.includes(h)?h:'dashboard')}).catch(e=>{L.busy=false;L.err=e.message;render();focusId('lp')});return}setTimeout(()=>{L.busy=false;if(L.pw!=='demo1234'){L.err='The email or password is incorrect. Try again or reset your password.';render();focusId('lp');return}S.authed=true;let h=location.hash.slice(1);if(!tourSeen()){h='dashboard';S.tour={i:0}}go(VIEWS.includes(h)?h:'dashboard')},700)}
+ if(a==='login'){const L=S.login;L.email=val('le');L.pw=document.getElementById('lp').value;L.err='';if(!L.email||!L.pw){L.err='Enter your email and password.';render();return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)){L.err='Enter a complete email address, for example name@sinag.edu.ph.';render();focusId('le');return}L.busy=true;render();if(CLOUD){cloudSignIn(L.email,L.pw).then(()=>{L.busy=false;L.pw='';let h=location.hash.slice(1);go(VIEWS.includes(h)?h:'dashboard')}).catch(e=>{L.busy=false;L.err=e.message;render();focusId('lp')});return}setTimeout(()=>{L.busy=false;if(L.pw!=='demo1234'){L.err='The email or password is incorrect. Try again or reset your password.';render();focusId('lp');return}S.authed=true;let h=location.hash.slice(1);go(VIEWS.includes(h)?h:'dashboard')},700)}
  if(a==='newpw'){const L=S.login,p1=document.getElementById('np1').value,p2=document.getElementById('np2').value;L.err='';if(p1.length<8){L.err='Use at least 8 characters.';render();return}if(p1!==p2){L.err='The two passwords do not match.';render();return}L.busy=true;render();sb.auth.updateUser({password:p1}).then(async({data,error})=>{L.busy=false;if(error){L.err=error.message;render();return}L.recovery=false;try{await afterAuth(data.user);toast('','Password updated','You are signed in.');go('dashboard')}catch(e){L.err=e.message;render()}})}
  if(a==='forgot'){if(CLOUD){const em=val('fe');S.login.email=em;sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(({error})=>{if(error)toast('r','Could not send the link',esc(error.message));else S.login.sent=true;render()});return}S.login.sent=true;render()}
  if(a==='gsearch'){const h=searchHits(S.gq);if(h&&h.n){const t=h.s[0]?['stuopen',h.s[0]]:h.b[0]?['bookview',h.b[0].id]:['retopen',h.l[0].tx];S.gq='';S.gqOpen=false;A[t[0]](t[1])}}
