@@ -152,8 +152,6 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
  if(e.key==='/'&&!typing&&S.authed&&S.view!=='sis'&&!S.modal){e.preventDefault();const g=document.getElementById('gq');if(g){g.focus();g.select()}return}
- const FK={F2:'borrow',F3:'return',F4:'student',F5:'catalog',F6:'clearance'};
- if(FK[e.key]&&S.authed&&S.view!=='sis'&&!S.modal){e.preventDefault();S.desk.tab=FK[e.key];if(S.view!=='dashboard')A.go('dashboard');else render();focusId('desk-q');return}
  if(e.key==='Escape'&&S.menu){S.menu=null;render();return}
  if(e.key==='Escape'){if(S.modal)closeModal();else if(S.pop){S.pop=null;render()}else if(S.gqOpen){S.gqOpen=false;render()}else if(S.navOpen){S.navOpen=false;render()}return}
  if(e.key==='Enter'&&e.target.matches('tr[data-a]')){e.preventDefault();e.target.click()}

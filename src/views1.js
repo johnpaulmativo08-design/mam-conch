@@ -23,7 +23,7 @@ function dashboard(){
  <div class="kick">Circulation desk · Main library · ${new Date(t0).toLocaleDateString('en-GB',{weekday:'short'})} ${TODAY}</div>
  <h1>${greet}, ${esc(ME.name)}</h1>
  <p>The desk is ${open?'open':'closed'}. ${plural(D.loans.length,'book')} ${D.loans.length===1?'is':'are'} out${od.length?`, ${od.length} ${od.length===1?'is':'are'} overdue`:''}${toSend?`, and ${plural(toSend,'clearance result')} ${toSend===1?'is':'are'} waiting to be sent`:''}.</p>
- <form class="circ" data-a="deskgo" novalidate><div class="ctabs" role="tablist" aria-label="Desk task">${Object.keys(DESK).map(k=>`<button type="button" role="tab" aria-selected="${T===k}" data-a="desktab" data-v="${k}">${ic(DESK[k][1],16)}${DESK[k][0]}<kbd>${DESK[k][2]}</kbd></button>`).join('')}</div>
+ <form class="circ" data-a="deskgo" novalidate><div class="ctabs" role="tablist" aria-label="Desk task">${Object.keys(DESK).map(k=>`<button type="button" role="tab" aria-selected="${T===k}" data-a="desktab" data-v="${k}">${ic(DESK[k][1],16)}${DESK[k][0]}</button>`).join('')}</div>
  <div class="cf"><label for="desk-q" class="sr">${DESK[T][3]}</label><div class="cin">${ic(T==='borrow'||T==='return'?'scan':'search',22)}<input id="desk-q" autocomplete="off" placeholder="${dk[3]}"></div><button class="btn btn-pri" type="submit">Continue</button></div>
  <div class="chint"><span>${dk[4]}</span>${dk[5]?`<span>${dk[5]}</span>`:''}${dk[6]?`<span>${dk[6]}</span>`:''}</div></form></div>
  <aside class="today" aria-label="Today at the desk"><h3>Today at the desk</h3>
