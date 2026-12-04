@@ -23,6 +23,13 @@ sends each student's library clearance (Cleared / Not Cleared) back to it.
   requests to the SIS are simulated.
 - The five students match the demo records in Group B's SIS.
 
+## Works offline
+
+The book covers and library photos are saved in `assets/` (covers from Open Library, photos from
+Unsplash), so they show without an internet connection. Only the fonts (Google Fonts) and the
+live-database library (Supabase) load from the internet; without them the page falls back to system
+fonts and runs the demo with sample records.
+
 ## Editing
 
 The readable source is in `src/`. After changing a file there, rebuild the page with:

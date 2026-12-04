@@ -67,7 +67,9 @@ const A={
  filtergo(v){const[p,f]=v.split('|');if(p==='loans')S.lo.st=f;if(p==='history')S.hi.type=f;if(p==='clearance'){S.cl.sync=f;S.cl.dec='All'}S.pg={};A.go(p)},
  clfilter(v){S.cl.sync=v;if(v==='All')S.cl.dec='All';S.pg={};S.modal=null;if(S.view!=='clearance')A.go('clearance');else render()},
  cldec(v){S.cl.dec=v;S.cl.sync='All';S.pg={};render()},
- pop(v){S.pop=S.pop===v?null:v;render()},
+ pop(v){S.pop=S.pop===v?null:v;S.menu=null;render()},
+ menu(v){S.menu=S.menu===v?null:v;S.pop=null;render()},
+ desktab(v){S.desk.tab=v;render();focusId('desk-q')},
  navopen(){S.navOpen=true;render();const n=app.querySelector('.side .nav');if(n)n.focus()},navclose(){S.navOpen=false;render()},
  collapse(){S.collapsed=!S.collapsed;render()},
  demo(){S.demo=!S.demo;toast('b',S.demo?'Demo controls on':'Demo controls off',S.demo?'Switches that simulate SIS failures and save errors now appear on the relevant pages.':'The simulation switches are hidden.');render()},
@@ -147,6 +149,7 @@ document.addEventListener('click',e=>{
  let changed=false;
  if(S.pop&&!e.target.closest('.pop')&&!(el&&el.dataset.a==='pop')){S.pop=null;changed=true}
  if(S.gqOpen&&!e.target.closest('.gs')){S.gqOpen=false;changed=true}
+ if(S.menu&&!e.target.closest('.tg')){S.menu=null;changed=true}
  if(!el||el.tagName==='FORM'){if(changed)render();return}
  if(el.dataset.a==='scrim'){if(e.target===el)closeModal();return}
  if(el.tagName==='BUTTON'&&el.type==='submit'&&el.form)return;
@@ -156,6 +159,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
  if(e.key==='/'&&!typing&&S.authed&&S.view!=='sis'&&!S.modal){e.preventDefault();const g=document.getElementById('gq');if(g){g.focus();g.select()}return}
+ const FK={F2:'borrow',F3:'return',F4:'student',F5:'catalog',F6:'clearance'};
+ if(FK[e.key]&&S.authed&&S.view!=='sis'&&!S.modal){e.preventDefault();S.desk.tab=FK[e.key];if(S.view!=='dashboard')A.go('dashboard');else render();focusId('desk-q');return}
+ if(e.key==='Escape'&&S.menu){S.menu=null;render();return}
  if(e.key==='Escape'){if(S.tour){S.tour=null;markTour();render()}else if(S.modal)closeModal();else if(S.pop){S.pop=null;render()}else if(S.gqOpen){S.gqOpen=false;render()}else if(S.navOpen){S.navOpen=false;render()}return}
  if(e.key==='Enter'&&e.target.matches('tr[data-a]')){e.preventDefault();e.target.click()}
 });
@@ -165,6 +171,12 @@ document.addEventListener('submit',e=>{
  if(a==='newpw'){const L=S.login,p1=document.getElementById('np1').value,p2=document.getElementById('np2').value;L.err='';if(p1.length<8){L.err='Use at least 8 characters.';render();return}if(p1!==p2){L.err='The two passwords do not match.';render();return}L.busy=true;render();sb.auth.updateUser({password:p1}).then(async({data,error})=>{L.busy=false;if(error){L.err=error.message;render();return}L.recovery=false;try{await afterAuth(data.user);toast('','Password updated','You are signed in.');go('dashboard')}catch(e){L.err=e.message;render()}})}
  if(a==='forgot'){if(CLOUD){const em=val('fe');S.login.email=em;sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(({error})=>{if(error)toast('r','Could not send the link',esc(error.message));else S.login.sent=true;render()});return}S.login.sent=true;render()}
  if(a==='gsearch'){const h=searchHits(S.gq);if(h&&h.n){const t=h.s[0]?['stuopen',h.s[0]]:h.b[0]?['bookview',h.b[0].id]:['retopen',h.l[0].tx];S.gq='';S.gqOpen=false;A[t[0]](t[1])}}
+ if(a==='deskgo'){const q=val('desk-q'),T=S.desk.tab,exact=sids().find(id=>id===q);
+  if(T==='borrow'){S.co=blankCo();go('borrowing');if(q)coFind(q);else focusId('co-q')}
+  else if(T==='return'){S.ci=blankCi();go('returning');if(q){document.getElementById('ci-q').value=q;ciFind()}else focusId('ci-q')}
+  else if(T==='student'){if(exact){A.stuopen(exact)}else{S.stu.q=q;S.stu.profile=null;S.pg={};go('students')}}
+  else if(T==='catalog'){S.cat.q=q;S.cat.detail=null;S.pg={};go('books')}
+  else{if(exact){A.stuopen(exact)}else{S.cl.q=q;S.cl.dec='All';S.cl.sync='All';S.pg={};go('clearance')}}}
  if(a==='cofind')coFind();
  if(a==='cifind')ciFind();
  if(a==='repapply'){const f=val('rf'),t=val('rt');if(!f||!t||f>t){toast('r','Check the period','The start date must be on or before the end date.');render();return}S.rep.from=f;S.rep.to=t;S.pg={};toast('','Period applied',S.rep.type+' report updated.');render()}

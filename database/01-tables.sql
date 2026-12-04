@@ -205,7 +205,7 @@ insert into public.borrowers (student_id, full_name, course, year_level, enrollm
 insert into public.books (id, title, author, isbn, subject, publisher, pub_year, shelf) values
   ('BK-10234', 'Clean Code',                 'Robert C. Martin',    '978-0132350884', 'Software Engineering',   'Prentice Hall', 2008, 'A-12'),
   ('BK-10421', 'Data Structures',            'Mark A. Weiss',       '978-0132576277', 'Computer Science',       'Pearson',       2011, 'B-04'),
-  ('BK-10567', 'UI/UX Design',               'Jenifer Tidwell',     '978-1492051961', 'Design',                 'O''Reilly',     2020, 'D-02'),
+  ('BK-10567', 'Designing Interfaces',       'Jenifer Tidwell',     '978-1492051961', 'Design',                 'O''Reilly',     2020, 'D-02'),
   ('BK-10678', 'Introduction to Algorithms', 'T. H. Cormen et al.', '978-0262046305', 'Computer Science',       'MIT Press',     2022, 'B-09'),
   ('BK-10712', 'Database System Concepts',   'A. Silberschatz',     '978-0078022159', 'Information Technology', 'McGraw-Hill',   2019, 'C-03'),
   ('BK-10755', 'Principles of Marketing',    'Philip Kotler',       '978-0135766699', 'Business',               'Pearson',       2020, 'E-07'),
