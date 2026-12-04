@@ -175,7 +175,7 @@ document.addEventListener('submit',e=>{
  if(a==='cifind')ciFind();
  if(a==='repapply'){const f=val('rf'),t=val('rt');if(!f||!t||f>t){toast('r','Check the period','The start date must be on or before the end date.');render();return}S.rep.from=f;S.rep.to=t;S.pg={};toast('','Period applied',S.rep.type+' report updated.');render()}
 });
-document.addEventListener('input',e=>{const p=e.target.dataset.live;if(!p)return;setPath(p,e.target.value);if(p==='gq')S.gqOpen=true;else S.pg={};render()});
+document.addEventListener('input',e=>{const p=e.target.dataset.live;if(!p)return;setPath(p,e.target.value);if(p==='co.q'&&S.co.phase==='nf')S.co.phase='idle';if(p==='gq')S.gqOpen=true;else S.pg={};render()});
 document.addEventListener('change',e=>{const p=e.target.dataset.sel;if(!p)return;setPath(p,e.target.value);S.pg={};render()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.authed&&VIEWS.includes(h)&&h!==S.view)A.go(h)});
 if(CLOUD)bootCloud();

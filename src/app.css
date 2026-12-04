@@ -689,3 +689,14 @@ ul.plain li{margin:5px 0}
   .cf .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){.bk img,.bk .spine{transition:none}.bk:hover img,.bk:hover .spine{transform:none}}
+
+/* Borrowing: student number suggestions (after 6 digits) */
+.sugg{list-style:none;margin:10px 0 0;padding:4px;border:1px solid var(--border);border-radius:var(--rad-l);background:#fff;box-shadow:var(--shadow);animation:pop .12s ease-out}
+.sugg button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:var(--rad);background:none;text-align:left;color:inherit}
+.sugg button:hover,.sugg button:focus-visible{background:var(--hover);outline:0}
+.sugg .av{width:32px;height:32px;font-size:12px}
+.sugg .t{flex:1;min-width:0}
+.sugg b{display:block;font-weight:600}
+.sugg small{display:block;color:var(--muted);font-size:12.5px}
+.sugg mark{background:var(--soft);color:var(--navy);font-weight:700;border-radius:2px}
+.sugg-none{margin:10px 0 0;color:var(--muted);font-size:12.5px}

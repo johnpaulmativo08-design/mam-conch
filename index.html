@@ -694,6 +694,17 @@ ul.plain li{margin:5px 0}
 }
 @media (prefers-reduced-motion:reduce){.bk img,.bk .spine{transition:none}.bk:hover img,.bk:hover .spine{transform:none}}
 
+/* Borrowing: student number suggestions (after 6 digits) */
+.sugg{list-style:none;margin:10px 0 0;padding:4px;border:1px solid var(--border);border-radius:var(--rad-l);background:#fff;box-shadow:var(--shadow);animation:pop .12s ease-out}
+.sugg button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:var(--rad);background:none;text-align:left;color:inherit}
+.sugg button:hover,.sugg button:focus-visible{background:var(--hover);outline:0}
+.sugg .av{width:32px;height:32px;font-size:12px}
+.sugg .t{flex:1;min-width:0}
+.sugg b{display:block;font-weight:600}
+.sugg small{display:block;color:var(--muted);font-size:12.5px}
+.sugg mark{background:var(--soft);color:var(--navy);font-weight:700;border-radius:2px}
+.sugg-none{margin:10px 0 0;color:var(--muted);font-size:12.5px}
+
 </style>
 <script src="config.js"></script>
 <script>if(window.LMS_CONFIG&&LMS_CONFIG.supabaseUrl)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
@@ -1068,7 +1079,12 @@ function checkout(){
  const head=phead([['Dashboard','dashboard'],'Circulation','Borrowing'],'Borrowing','Identify the borrower, add up to '+MAX_LOANS+' books, review and confirm. Nothing is saved until you confirm.',`<button class="btn" data-a="coreset">${ic('refresh',16)}Start over</button>`);
  const steps=stepbar([['Identify borrower',!sid?'cur':e.ok?'done':'blk'],['Add books',!ready?'':C.picks.length?'done':'cur'],['Review & confirm',ready&&C.picks.length?'cur':'']]);
  // left: borrower
- let L=`<form class="inline-form" data-a="cofind" novalidate>${field('co-q','Student number or name',`<input class="inp${C.phase==='nf'?' bad':''}" id="co-q" value="${esc(C.q)}" placeholder="e.g. 202614067 or Ronquillo" autocomplete="off"${C.phase==='busy'?' disabled':''} aria-describedby="co-q-h">`,{help:'Scan the ID card or type it.'})}<button class="btn btn-pri" type="submit"${C.phase==='busy'?' disabled':''} style="margin-bottom:${C.phase==='nf'?'0':'23px'}">Find</button></form>`;
+ let L=`<form class="inline-form" data-a="cofind" novalidate>${field('co-q','Student number or name',`<input class="inp${C.phase==='nf'?' bad':''}" id="co-q" data-live="co.q" value="${esc(C.q)}" placeholder="e.g. 202614067 or Ronquillo" autocomplete="off"${C.phase==='busy'?' disabled':''} aria-describedby="co-q-h" aria-controls="co-sugg">`,{help:'Suggestions appear after 6 digits.'})}<button class="btn btn-pri" type="submit"${C.phase==='busy'?' disabled':''} style="margin-bottom:${C.phase==='nf'?'0':'23px'}">Find</button></form>`;
+ // Easy finder: once 6 digits are typed, list the students whose number starts with them.
+ const qd=C.q.trim();
+ if(!sid&&C.phase!=='busy'&&/^\d{6,9}$/.test(qd)){const hits=sids().filter(id=>id.startsWith(qd)).slice(0,6);
+  L+=hits.length?`<ul class="sugg" id="co-sugg" role="listbox" aria-label="Matching students">${hits.map(id=>{const s=st(id);return `<li><button type="button" role="option" data-a="copick" data-v="${id}"><span class="av">${esc(initials(s.name))}</span><span class="t"><b>${esc(s.name)}</b><small><span class="mono"><mark>${id.slice(0,qd.length)}</mark>${id.slice(qd.length)}</span> · ${esc(s.short)} · ${esc(s.yl)}</small></span>${s.status==='Enrolled'?'':badge('Not Enrolled','Not enrolled')}</button></li>`}).join('')}</ul>`
+   :`<p class="sugg-none" id="co-sugg" role="status">No student number starts with ${esc(qd)}.</p>`}
  if(C.phase==='busy')L+=`<div style="margin-top:14px">${skel(4)}<p class="muted" style="font-size:12.5px;margin:10px 0 0">Retrieving the record from the Student Information System…</p></div>`;
  if(C.phase==='nf')L+=`<div style="margin-top:12px">${note('r','No student found','Check the student number.')}</div>`;
  if(C.phase==='fail')L+=`<div style="margin-top:12px">${note('r','The SIS is not responding','The student record could not be retrieved. No library records were changed.',`<button class="btn btn-sm" style="margin-top:8px" data-a="coretry">${ic('refresh',14)}Try again</button>`)}</div>`;
@@ -1608,7 +1624,7 @@ document.addEventListener('submit',e=>{
  if(a==='cifind')ciFind();
  if(a==='repapply'){const f=val('rf'),t=val('rt');if(!f||!t||f>t){toast('r','Check the period','The start date must be on or before the end date.');render();return}S.rep.from=f;S.rep.to=t;S.pg={};toast('','Period applied',S.rep.type+' report updated.');render()}
 });
-document.addEventListener('input',e=>{const p=e.target.dataset.live;if(!p)return;setPath(p,e.target.value);if(p==='gq')S.gqOpen=true;else S.pg={};render()});
+document.addEventListener('input',e=>{const p=e.target.dataset.live;if(!p)return;setPath(p,e.target.value);if(p==='co.q'&&S.co.phase==='nf')S.co.phase='idle';if(p==='gq')S.gqOpen=true;else S.pg={};render()});
 document.addEventListener('change',e=>{const p=e.target.dataset.sel;if(!p)return;setPath(p,e.target.value);S.pg={};render()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.authed&&VIEWS.includes(h)&&h!==S.view)A.go(h)});
 if(CLOUD)bootCloud();
