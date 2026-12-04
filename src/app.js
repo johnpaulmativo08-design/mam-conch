@@ -70,7 +70,6 @@ const A={
  desktab(v){S.desk.tab=v;render();focusId('desk-q')},
  navopen(){S.navOpen=true;render();const n=app.querySelector('.side .nav');if(n)n.focus()},navclose(){S.navOpen=false;render()},
  collapse(){S.collapsed=!S.collapsed;render()},
- demo(){S.demo=!S.demo;toast('b',S.demo?'Demo controls on':'Demo controls off',S.demo?'Switches that simulate SIS failures and save errors now appear on the relevant pages.':'The simulation switches are hidden.');render()},
  logout(){if(CLOUD)sb.auth.signOut();S.authed=false;S.pop=null;S.login.busy=false;S.login.err='';S.login.pw='';S.login.show=false;render()},
  pwshow(){S.login.email=val('le');S.login.pw=document.getElementById('lp').value;S.login.show=!S.login.show;render();focusId('lp')},
  forgoton(){S.login.forgot=true;S.login.sent=false;render()},forgotoff(){S.login.forgot=false;render()},
