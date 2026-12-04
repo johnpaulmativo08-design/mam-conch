@@ -262,23 +262,16 @@ from (values ('BK-10234', 5), ('BK-10421', 6), ('BK-10567', 3), ('BK-10678', 2),
              ('BK-10712', 4), ('BK-10755', 6), ('BK-10790', 3), ('BK-10812', 4),
              ('BK-10830', 2), ('BK-10833', 3), ('BK-10836', 4), ('BK-10839', 5), ('BK-10842', 2), ('BK-10845', 3), ('BK-10848', 4), ('BK-10851', 5), ('BK-10854', 2), ('BK-10857', 3), ('BK-10860', 4), ('BK-10863', 5), ('BK-10866', 2), ('BK-10869', 3), ('BK-10872', 4), ('BK-10875', 5), ('BK-10878', 2), ('BK-10881', 3), ('BK-10884', 4), ('BK-10887', 5), ('BK-10890', 2), ('BK-10893', 3), ('BK-10896', 4), ('BK-10899', 5), ('BK-10902', 2), ('BK-10905', 3), ('BK-10908', 4), ('BK-10911', 5), ('BK-10914', 2), ('BK-10917', 3), ('BK-10920', 4), ('BK-10923', 5), ('BK-10926', 2), ('BK-10929', 3), ('BK-10932', 4), ('BK-10935', 5), ('BK-10938', 2), ('BK-10941', 3), ('BK-10944', 4), ('BK-10947', 5), ('BK-10950', 2), ('BK-10953', 3)) v(book_id, total)
 cross join generate_series(1, v.total) n;
--- ... then the ones out on loan, missing or set aside.
-update public.copies set status = 'on_loan'
-where (book_id, copy_code) in (('BK-10421', 'C-02'), ('BK-10234', 'C-04'), ('BK-10234', 'C-05'), ('BK-10567', 'C-01'));
-update public.copies set status = 'missing'
-where (book_id, copy_code) in (('BK-10678', 'C-01'));
-update public.copies set status = 'repair'
-where (book_id, copy_code) in (('BK-10678', 'C-02'), ('BK-10790', 'C-02'), ('BK-10790', 'C-03'),
-                               ('BK-10812', 'C-01'), ('BK-10812', 'C-02'), ('BK-10812', 'C-03'), ('BK-10812', 'C-04'));
+-- (All copies start on the shelf: nothing is out on loan, missing or set aside.)
 
--- Loans: four still out, five already returned.
+-- Loans: all returned; no book is out.
 insert into public.loans (tx, student_id, copy_id, borrowed_on, due_on, returned_on, return_condition, damage_notes)
 select v.tx, v.student_id, c.id, v.borrowed_on::date, v.due_on::date, v.returned_on::date, v.cond, v.notes
 from (values
-  ('TX-2026-0451', '202614996', 'BK-10421', 'C-02', '2026-10-19', '2026-11-02', null,         null,      null),
-  ('TX-2026-0453', '202614138', 'BK-10234', 'C-04', '2026-11-05', '2026-11-19', null,         null,      null),
-  ('TX-2026-0446', '202614148', 'BK-10234', 'C-05', '2026-10-28', '2026-11-25', null,         null,      null),
-  ('TX-2026-0457', '202614138', 'BK-10567', 'C-01', '2026-11-02', '2026-11-30', null,         null,      null),
+  ('TX-2026-0451', '202614996', 'BK-10421', 'C-02', '2026-10-19', '2026-11-02', '2026-11-15', 'good',      null),
+  ('TX-2026-0453', '202614138', 'BK-10234', 'C-04', '2026-11-05', '2026-11-19', '2026-11-15', 'good',      null),
+  ('TX-2026-0446', '202614148', 'BK-10234', 'C-05', '2026-10-28', '2026-11-25', '2026-11-15', 'good',      null),
+  ('TX-2026-0457', '202614138', 'BK-10567', 'C-01', '2026-11-02', '2026-11-30', '2026-11-15', 'good',      null),
   ('TX-2026-0455', '202614067', 'BK-10712', 'C-01', '2026-10-31', '2026-11-14', '2026-11-14', 'good',    null),
   ('TX-2026-0450', '202614067', 'BK-10790', 'C-01', '2026-10-29', '2026-11-12', '2026-11-12', 'good',    null),
   ('TX-2026-0444', '202614148', 'BK-10790', 'C-02', '2026-10-22', '2026-11-05', '2026-11-05', 'damaged', 'Water damage on several pages'),
@@ -288,8 +281,8 @@ from (values
 join public.copies c on c.book_id = v.book_id and c.copy_code = v.copy_code;
 
 insert into public.obligations (id, student_id, book_id, loan_tx, type, status, due_on, required_action, resolved_on) values
-  ('OB-0029', '202614138', 'BK-10567', 'TX-2026-0457', 'Unreturned Book', 'Pending',  '2026-11-30', 'Return the book before the clearance deadline (27 Nov).', null),
-  ('OB-0031', '202614996', 'BK-10421', 'TX-2026-0451', 'Overdue Book',    'Pending',  '2026-11-02', 'Return the book; the late return is logged.', null),
+  ('OB-0029', '202614138', 'BK-10567', 'TX-2026-0457', 'Unreturned Book', 'Resolved', '2026-11-30', 'Book returned on 15 Nov 2026.', '2026-11-15'),
+  ('OB-0031', '202614996', 'BK-10421', 'TX-2026-0451', 'Overdue Book',    'Resolved', '2026-11-02', 'Book returned on 15 Nov 2026.', '2026-11-15'),
   ('OB-0035', '202614148', 'BK-10678', null,           'Missing Book',    'Pending',  '2026-10-12', 'Replace the book or settle its replacement cost at the cashier.', null),
   ('OB-0036', '202614148', 'BK-10790', null,           'Damaged Book',    'Pending',  '2026-11-05', 'Settle the repair cost or replace the copy.', null),
   ('OB-0022', '202614067', 'BK-10712', null,           'Damaged Book',    'Resolved', '2026-10-20', 'Settled on 5 Nov 2026.', '2026-11-05');

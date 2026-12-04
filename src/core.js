@@ -61,14 +61,14 @@ const D={
   '202614138':{name:'ArmalynJoy Krungkrung Sallutan',course:'Bachelor of Science in Information Technology',short:'BSIT',year:4,yl:'Fourth Year',status:'Enrolled'}
  },
  books:[
-  {id:'BK-10234',title:'Clean Code',author:'Robert C. Martin',isbn:'978-0132350884',cat:'Software Engineering',pub:'Prentice Hall',year:2008,shelf:'A-12',total:5,avail:3,color:'#183451'},
-  {id:'BK-10421',title:'Data Structures',author:'Mark A. Weiss',isbn:'978-0132576277',cat:'Computer Science',pub:'Pearson',year:2011,shelf:'B-04',total:6,avail:5,color:'#6B2F36'},
-  {id:'BK-10567',title:'Designing Interfaces',author:'Jenifer Tidwell',isbn:'978-1492051961',cat:'Design',pub:"O'Reilly",year:2020,shelf:'D-02',total:3,avail:2,color:'#2E3B33'},
-  {id:'BK-10678',title:'Introduction to Algorithms',author:'T. H. Cormen et al.',isbn:'978-0262046305',cat:'Computer Science',pub:'MIT Press',year:2022,shelf:'B-09',total:2,avail:0,color:'#4B3F63'},
+  {id:'BK-10234',title:'Clean Code',author:'Robert C. Martin',isbn:'978-0132350884',cat:'Software Engineering',pub:'Prentice Hall',year:2008,shelf:'A-12',total:5,avail:5,color:'#183451'},
+  {id:'BK-10421',title:'Data Structures',author:'Mark A. Weiss',isbn:'978-0132576277',cat:'Computer Science',pub:'Pearson',year:2011,shelf:'B-04',total:6,avail:6,color:'#6B2F36'},
+  {id:'BK-10567',title:'Designing Interfaces',author:'Jenifer Tidwell',isbn:'978-1492051961',cat:'Design',pub:"O'Reilly",year:2020,shelf:'D-02',total:3,avail:3,color:'#2E3B33'},
+  {id:'BK-10678',title:'Introduction to Algorithms',author:'T. H. Cormen et al.',isbn:'978-0262046305',cat:'Computer Science',pub:'MIT Press',year:2022,shelf:'B-09',total:2,avail:2,color:'#4B3F63'},
   {id:'BK-10712',title:'Database System Concepts',author:'A. Silberschatz',isbn:'978-0078022159',cat:'Information Technology',pub:'McGraw-Hill',year:2019,shelf:'C-03',total:4,avail:4,color:'#264653'},
   {id:'BK-10755',title:'Principles of Marketing',author:'Philip Kotler',isbn:'978-0135766699',cat:'Business',pub:'Pearson',year:2020,shelf:'E-07',total:6,avail:6,color:'#6E3B2E'},
-  {id:'BK-10790',title:'Computer Networks',author:'A. S. Tanenbaum',isbn:'978-0132126953',cat:'Information Technology',pub:'Pearson',year:2010,shelf:'C-08',total:3,avail:1,color:'#3B4A2E'},
-  {id:'BK-10812',title:'Financial Accounting',author:'J. Weygandt',isbn:'978-1119594604',cat:'Business',pub:'Wiley',year:2019,shelf:'E-02',total:4,avail:0,color:'#5A4A2A'},
+  {id:'BK-10790',title:'Computer Networks',author:'A. S. Tanenbaum',isbn:'978-0132126953',cat:'Information Technology',pub:'Pearson',year:2010,shelf:'C-08',total:3,avail:3,color:'#3B4A2E'},
+  {id:'BK-10812',title:'Financial Accounting',author:'J. Weygandt',isbn:'978-1119594604',cat:'Business',pub:'Wiley',year:2019,shelf:'E-02',total:4,avail:4,color:'#5A4A2A'},
   // Added from Open Library (catalog data CC0; covers saved in assets/covers)
   {id:"BK-10830",title:"The Pragmatic Programmer",author:"Andrew Hunt",isbn:"978-0132119177",cat:"Software Engineering",pub:"PEARSON INDIA",year:1999,shelf:"A-20",total:2,avail:2,color:"#183451"},
   {id:"BK-10833",title:"Code Complete",author:"Steve McConnell",isbn:"978-0735691254",cat:"Software Engineering",pub:"Microsoft GmbH",year:1993,shelf:"A-21",total:3,avail:3,color:"#6B2F36"},
@@ -113,13 +113,12 @@ const D={
   {id:"BK-10950",title:"Salt, Fat, Acid, Heat",author:"Samin Nosrat",isbn:"978-1782112303",cat:"Hospitality Management",pub:"Canongate Books",year:2017,shelf:"G-25",total:2,avail:2,color:"#183451"},
   {id:"BK-10953",title:"Tourism: Principles, Practices, Philosophies",author:"Charles R. Goeldner",isbn:"978-0470440605",cat:"Hospitality Management",pub:"Wiley & Sons, Incorporated, John",year:2003,shelf:"G-26",total:3,avail:3,color:"#6B2F36"}
  ],
- loans:[
-  {tx:'TX-2026-0451',sid:'202614996',book:'BK-10421',copy:'C-02',out:'19 Oct 2026',due:'2 Nov 2026',late:14},
-  {tx:'TX-2026-0453',sid:'202614138',book:'BK-10234',copy:'C-04',out:'5 Nov 2026',due:'19 Nov 2026',late:0},
-  {tx:'TX-2026-0446',sid:'202614148',book:'BK-10234',copy:'C-05',out:'28 Oct 2026',due:'25 Nov 2026',late:0},
-  {tx:'TX-2026-0457',sid:'202614138',book:'BK-10567',copy:'C-01',out:'2 Nov 2026',due:'30 Nov 2026',late:0}
- ],
+ loans:[],
  history:[
+  {tx:'TX-2026-0451',sid:'202614996',book:'BK-10421',type:'Returned',out:'19 Oct 2026',date:'15 Nov 2026'},
+  {tx:'TX-2026-0453',sid:'202614138',book:'BK-10234',type:'Returned',out:'5 Nov 2026',date:'15 Nov 2026'},
+  {tx:'TX-2026-0446',sid:'202614148',book:'BK-10234',type:'Returned',out:'28 Oct 2026',date:'15 Nov 2026'},
+  {tx:'TX-2026-0457',sid:'202614138',book:'BK-10567',type:'Returned',out:'2 Nov 2026',date:'15 Nov 2026'},
   {tx:'TX-2026-0455',sid:'202614067',book:'BK-10712',type:'Returned',out:'31 Oct 2026',date:'14 Nov 2026'},
   {tx:'TX-2026-0450',sid:'202614067',book:'BK-10790',type:'Returned',out:'29 Oct 2026',date:'12 Nov 2026'},
   {tx:'TX-2026-0444',sid:'202614148',book:'BK-10790',type:'Damaged',out:'22 Oct 2026',date:'5 Nov 2026'},
@@ -127,8 +126,8 @@ const D={
   {tx:'TX-2026-0449',sid:'202614148',book:'BK-10678',type:'Missing',out:'14 Sep 2026',date:'28 Sep 2026'}
  ],
  obl:[
-  {id:'OB-0029',sid:'202614138',book:'BK-10567',type:'Unreturned Book',due:'30 Nov 2026',status:'Pending',loan:'TX-2026-0457',action:'Return the book before the clearance deadline (27 Nov).'},
-  {id:'OB-0031',sid:'202614996',book:'BK-10421',type:'Overdue Book',due:'2 Nov 2026',status:'Pending',loan:'TX-2026-0451',action:'Return the book; the late return is logged.'},
+  {id:'OB-0029',sid:'202614138',book:'BK-10567',type:'Unreturned Book',due:'30 Nov 2026',status:'Resolved',loan:'TX-2026-0457',action:'Book returned on 15 Nov 2026.'},
+  {id:'OB-0031',sid:'202614996',book:'BK-10421',type:'Overdue Book',due:'2 Nov 2026',status:'Resolved',loan:'TX-2026-0451',action:'Book returned on 15 Nov 2026.'},
   {id:'OB-0035',sid:'202614148',book:'BK-10678',type:'Missing Book',due:'12 Oct 2026',status:'Pending',action:'Replace the book or settle its replacement cost at the cashier.'},
   {id:'OB-0036',sid:'202614148',book:'BK-10790',type:'Damaged Book',due:'5 Nov 2026',status:'Pending',action:'Settle the repair cost or replace the copy.'},
   {id:'OB-0022',sid:'202614067',book:'BK-10712',type:'Damaged Book',due:'20 Oct 2026',status:'Resolved',action:'Settled on 5 Nov 2026.'}
