@@ -700,3 +700,12 @@ ul.plain li{margin:5px 0}
 .sugg small{display:block;color:var(--muted);font-size:12.5px}
 .sugg mark{background:var(--soft);color:var(--navy);font-weight:700;border-radius:2px}
 .sugg-none{margin:10px 0 0;color:var(--muted);font-size:12.5px}
+
+/* Sign-in: one centred column */
+.login.login-c{display:block;min-height:100vh;background:var(--bg)}
+.login-c .fm{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px 16px}
+.lbrand{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.lbrand img{width:72px;height:72px;border-radius:50%;box-shadow:0 0 0 2px var(--gold),0 8px 20px rgba(24,52,81,.18);margin-bottom:6px}
+.lbrand b{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--navy)}
+.lbrand small{color:var(--muted);font-size:13px}
+.lnote{color:var(--muted);font-size:12px;text-align:center}
