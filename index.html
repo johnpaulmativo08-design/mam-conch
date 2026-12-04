@@ -1070,7 +1070,7 @@ function checkout(){
  // left: borrower
  let L=`<form class="inline-form" data-a="cofind" novalidate>${field('co-q','Student number or name',`<input class="inp${C.phase==='nf'?' bad':''}" id="co-q" value="${esc(C.q)}" placeholder="e.g. 202614067 or Ronquillo" autocomplete="off"${C.phase==='busy'?' disabled':''} aria-describedby="co-q-h">`,{help:'Scan the ID card or type it.'})}<button class="btn btn-pri" type="submit"${C.phase==='busy'?' disabled':''} style="margin-bottom:${C.phase==='nf'?'0':'23px'}">Find</button></form>`;
  if(C.phase==='busy')L+=`<div style="margin-top:14px">${skel(4)}<p class="muted" style="font-size:12.5px;margin:10px 0 0">Retrieving the record from the Student Information System…</p></div>`;
- if(C.phase==='nf')L+=`<div style="margin-top:12px">${note('a','No student found','Nothing matches “'+esc(C.q)+'”. Check the number on the ID card, or ask the student to confirm it with the Registrar.')}</div>`;
+ if(C.phase==='nf')L+=`<div style="margin-top:12px">${note('r','No student found','Check the student number.')}</div>`;
  if(C.phase==='fail')L+=`<div style="margin-top:12px">${note('r','The SIS is not responding','The student record could not be retrieved. No library records were changed.',`<button class="btn btn-sm" style="margin-top:8px" data-a="coretry">${ic('refresh',14)}Try again</button>`)}</div>`;
  if(C.phase==='pick')L+=`<div style="margin-top:12px"><p class="lbl-t" style="margin:0 0 6px">${C.matches.length} students match. Select one:</p><ul class="list" style="border:1px solid var(--line);border-radius:var(--rad)">${C.matches.map(id=>`<li><button class="link" data-a="copick" data-v="${id}">${esc(st(id).name)}</button> <span class="muted">· ${id} · ${st(id).short}</span></li>`).join('')}</ul></div>`;
  if(sid&&C.phase==='ok'){
@@ -1081,7 +1081,6 @@ function checkout(){
   ${e.ok?'':`<div style="margin-top:10px">${note('r','Not eligible to borrow','Resolve the blocked checks first.',`<div class="row" style="margin-top:8px">${e.overdue.length?`<button class="btn btn-sm btn-pri" data-a="retopen" data-v="${e.overdue[0].tx}">Return the overdue book</button>`:''}<button class="btn btn-sm" data-a="stuopen" data-v="${sid}">Open student record</button></div>`)}</div>`}
   <div class="row" style="margin-top:10px"><button class="link" data-a="cochange">Change borrower</button><span class="muted">·</span><button class="link" data-a="stuopen" data-v="${sid}">Student record</button></div></div>`;
  }
- if(!sid&&C.phase!=='busy')L+=`<p class="muted" style="margin:12px 0 0;font-size:12.5px">Sample students: ${[['202614067','eligible'],['202614996','overdue book'],['202614148','unsettled items'],['202614016','not enrolled']].map(x=>`<button class="link" data-a="copick" data-v="${x[0]}">${x[0]}</button> (${x[1]})`).join(' · ')}</p>`;
  L+=`<div class="sim" style="margin-top:12px"><b>Demo control</b><div class="row"><button class="switch" role="switch" aria-checked="${C.outage}" data-a="cooutage" aria-label="Make the next student search fail"></button>Next search: SIS not responding</div></div>`;
  // centre: books
  const q=C.bq.trim().toLowerCase(),books=activeBooks().filter(b=>!q||(b.title+' '+b.author+' '+b.isbn+' '+b.id).toLowerCase().includes(q));
