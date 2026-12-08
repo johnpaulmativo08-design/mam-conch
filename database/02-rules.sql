@@ -1,40 +1,10 @@
--- =====================================================================
--- Sinag University Library — database setup, step 2 of 3: library rules
---
--- How to run: after 01-tables.sql. Supabase → SQL Editor → New query →
--- paste this whole file → Run. One transaction: it applies fully or not at all.
---
--- What it does, in plain language:
---   * Moves every change into checked database functions, so the rules hold
---     even if someone bypasses the website:
---       borrow_books        – up to 3 books at once; blocks students who are
---                             not enrolled, have an overdue book, have an
---                             unsettled missing/damaged item, or would go over
---                             3 loans; one copy per title; picks a copy that
---                             is on the shelf; due date = today + 14 days.
---       return_loan         – records the condition (good, damaged with notes,
---                             missing), puts the copy back / aside / marks it
---                             missing, closes the loan's open obligations and
---                             creates a Damaged or Missing obligation.
---       resolve_obligation  – marks an obligation settled (returns the book
---                             first if it is still out).
---       save_book           – adds or edits a title and its number of copies.
---       set_book_archived   – archives or restores a title (not while on loan).
---       library_clearance   – Cleared / Not Cleared, with the reasons.
---       record_clearance_send – logs each send to the SIS (sent, failed, rejected).
---       upsert_borrower     – stores student details received from the SIS.
---   * Takes away direct insert/update on the tables from the website: from now
---     on, staff can still read everything, but every change goes through the
---     functions above. Every function first checks that the caller is staff.
--- =====================================================================
+
 begin;
 
--- Numbering for new records, continuing after the sample data.
+
 create sequence public.tx_seq   start 459;
 create sequence public.ob_seq   start 41;
 create sequence public.book_seq start 10960;
-
--- ---------- helpers ----------
 
 create or replace function private.require_staff()
 returns void language plpgsql stable security definer set search_path = '' as $$
@@ -45,7 +15,7 @@ begin
 end $$;
 revoke all on function private.require_staff() from public;
 
--- ---------- clearance ----------
+
 
 create or replace function public.library_clearance(p_student_id text)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
@@ -67,8 +37,6 @@ begin
     'decision', case when cardinality(v_reasons) = 0 then 'Cleared' else 'Not Cleared' end,
     'reasons', to_jsonb(v_reasons));
 end $$;
-
--- ---------- borrowing ----------
 
 create or replace function public.borrow_books(p_student_id text, p_book_ids text[])
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -128,7 +96,6 @@ begin
   return v_out;
 end $$;
 
--- ---------- returning ----------
 
 create or replace function public.return_loan(p_tx text, p_condition text, p_notes text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -183,7 +150,7 @@ begin
     'resolved', to_jsonb(v_resolved), 'new_obligation', v_new);
 end $$;
 
--- ---------- obligations ----------
+
 
 create or replace function public.resolve_obligation(p_id text)
 returns void language plpgsql security definer set search_path = '' as $$
@@ -193,7 +160,7 @@ begin
   select * into v_ob from public.obligations where id = p_id for update;
   if not found then raise exception 'Obligation % was not found.', p_id; end if;
   if v_ob.status <> 'Pending' then raise exception 'Obligation % is already resolved.', p_id; end if;
-  -- An obligation tied to a book still out: settling it means the book came back in good condition.
+ 
   if v_ob.loan_tx is not null and exists (select 1 from public.loans where tx = v_ob.loan_tx and returned_on is null) then
     perform public.return_loan(v_ob.loan_tx, 'good');   -- also resolves this obligation
   else
@@ -204,7 +171,6 @@ begin
   end if;
 end $$;
 
--- ---------- books ----------
 
 create or replace function public.save_book(
   p_id text, p_title text, p_author text, p_isbn text, p_subject text,
@@ -302,7 +268,7 @@ begin
          enrollment_status = excluded.enrollment_status, synced_at = now();
 end $$;
 
--- ---------- permissions: changes only through the functions ----------
+
 
 revoke insert, update on public.borrowers, public.books, public.copies, public.loans,
                          public.obligations, public.clearance_sends from authenticated;
