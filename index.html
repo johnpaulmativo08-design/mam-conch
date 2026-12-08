@@ -715,6 +715,10 @@ ul.plain li{margin:5px 0}
 .lbrand small{color:var(--muted);font-size:13px}
 .lnote{color:var(--muted);font-size:12px;text-align:center}
 
+/* Borrowing: full student list when the finder is empty */
+.sugg-h{margin:14px 0 0;font-size:12.5px}
+.sugg-all{margin-top:6px;box-shadow:none;animation:none}
+
 </style>
 <script src="config.js"></script>
 <script>if(window.LMS_CONFIG&&LMS_CONFIG.supabaseUrl)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
@@ -1088,12 +1092,15 @@ function checkout(){
  const head=phead([['Dashboard','dashboard'],'Circulation','Borrowing'],'Borrowing','Identify the borrower, add up to '+MAX_LOANS+' books, review and confirm. Nothing is saved until you confirm.',`<button class="btn" data-a="coreset">${ic('refresh',16)}Start over</button>`);
  const steps=stepbar([['Identify borrower',!sid?'cur':e.ok?'done':'blk'],['Add books',!ready?'':C.picks.length?'done':'cur'],['Review & confirm',ready&&C.picks.length?'cur':'']]);
  // left: borrower
- let L=`<form class="inline-form" data-a="cofind" novalidate>${field('co-q','Student number or name',`<input class="inp${C.phase==='nf'?' bad':''}" id="co-q" data-live="co.q" value="${esc(C.q)}" placeholder="e.g. 202614067 or Ronquillo" autocomplete="off"${C.phase==='busy'?' disabled':''} aria-describedby="co-q-h" aria-controls="co-sugg">`,{help:'Suggestions appear after 6 digits.'})}<button class="btn btn-pri" type="submit"${C.phase==='busy'?' disabled':''} style="margin-bottom:${C.phase==='nf'?'0':'23px'}">Find</button></form>`;
+ let L=`<form class="inline-form" data-a="cofind" novalidate>${field('co-q','Student number or name',`<input class="inp${C.phase==='nf'?' bad':''}" id="co-q" data-live="co.q" value="${esc(C.q)}" placeholder="e.g. 202614067 or Ronquillo" autocomplete="off"${C.phase==='busy'?' disabled':''} aria-describedby="co-q-h" aria-controls="co-sugg">`,{help:'Type a student number, or pick from the list below.'})}<button class="btn btn-pri" type="submit"${C.phase==='busy'?' disabled':''} style="margin-bottom:${C.phase==='nf'?'0':'23px'}">Find</button></form>`;
  // Easy finder: once 6 digits are typed, list the students whose number starts with them.
  const qd=C.q.trim();
  if(!sid&&C.phase!=='busy'&&/^\d{6,9}$/.test(qd)){const hits=sids().filter(id=>id.startsWith(qd)).slice(0,6);
   L+=hits.length?`<ul class="sugg" id="co-sugg" role="listbox" aria-label="Matching students">${hits.map(id=>{const s=st(id);return `<li><button type="button" role="option" data-a="copick" data-v="${id}"><span class="av">${esc(initials(s.name))}</span><span class="t"><b>${esc(s.name)}</b><small><span class="mono"><mark>${id.slice(0,qd.length)}</mark>${id.slice(qd.length)}</span> · ${esc(s.short)} · ${esc(s.yl)}</small></span>${s.status==='Enrolled'?'':badge('Not Enrolled','Not enrolled')}</button></li>`}).join('')}</ul>`
    :`<p class="sugg-none" id="co-sugg" role="status">No student number starts with ${esc(qd)}.</p>`}
+ // Full list: with the box empty, every student is listed so the librarian can just pick one.
+ if(!sid&&!qd&&!['busy','pick'].includes(C.phase)){const all=sids();
+  L+=`<p class="lbl-t sugg-h">All students <span class="muted">(${all.length})</span></p><ul class="sugg sugg-all" aria-label="All students">${all.map(id=>{const s=st(id);return `<li><button type="button" data-a="copick" data-v="${id}"><span class="av">${esc(initials(s.name))}</span><span class="t"><b>${esc(s.name)}</b><small><span class="mono">${id}</span> · ${esc(s.short)} · ${esc(s.yl)}</small></span>${s.status==='Enrolled'?'':badge('Not Enrolled','Not enrolled')}</button></li>`}).join('')}</ul>`}
  if(C.phase==='busy')L+=`<div style="margin-top:14px">${skel(4)}<p class="muted" style="font-size:12.5px;margin:10px 0 0">Retrieving the record from the Student Information System…</p></div>`;
  if(C.phase==='nf')L+=`<div style="margin-top:12px">${note('r','No student found','Check the student number.')}</div>`;
  if(C.phase==='fail')L+=`<div style="margin-top:12px">${note('r','The SIS is not responding','The student record could not be retrieved. No library records were changed.',`<button class="btn btn-sm" style="margin-top:8px" data-a="coretry">${ic('refresh',14)}Try again</button>`)}</div>`;

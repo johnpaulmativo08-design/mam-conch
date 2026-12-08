@@ -710,3 +710,7 @@ ul.plain li{margin:5px 0}
 .lbrand b{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--navy)}
 .lbrand small{color:var(--muted);font-size:13px}
 .lnote{color:var(--muted);font-size:12px;text-align:center}
+
+/* Borrowing: full student list when the finder is empty */
+.sugg-h{margin:14px 0 0;font-size:12.5px}
+.sugg-all{margin-top:6px;box-shadow:none;animation:none}
