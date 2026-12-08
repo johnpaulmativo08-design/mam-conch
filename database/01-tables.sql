@@ -1,31 +1,7 @@
--- =====================================================================
--- Sinag University Library — database setup, step 1 of 3: tables
---
--- How to run: Supabase → SQL Editor → New query → paste this whole file → Run.
--- Run it once, on an empty project. It is wrapped in one transaction, so if
--- anything fails nothing is left half-created.
---
--- What it does, in plain language:
---   * Creates the library's own tables: staff, borrowers, books, copies,
---     loans (borrowing and returns), obligations and clearance sends.
---   * Locks every table. Only signed-in library staff can read or change
---     anything; the public key used by the website sees nothing without a
---     staff login. Nobody can delete history (loans, obligations, sends).
---   * Loads the same sample records as the prototype: the 5 students from
---     Group B's SIS and the 8 sample books.
---
--- Students belong to Group B's SIS. The borrowers table is only the library's
--- copy of the few details it needs (name, course, year level, enrollment),
--- refreshed from the SIS. Clearance is decided here and sent to the SIS.
---
--- Step 2 (next file) adds the borrowing and returning rules as database
--- functions. Step 3 connects the website.
--- =====================================================================
+
 begin;
 
--- ---------- Tables ----------
 
--- Library staff accounts (people who can sign in). Linked to Supabase Auth.
 create table public.staff (
   user_id    uuid primary key references auth.users(id) on delete cascade,
   full_name  text not null,
@@ -33,7 +9,7 @@ create table public.staff (
   created_at timestamptz not null default now()
 );
 
--- The library's copy of student details from the SIS (9-digit student numbers).
+
 create table public.borrowers (
   student_id        text primary key check (student_id ~ '^\d{9}$'),
   full_name         text not null,
@@ -43,7 +19,7 @@ create table public.borrowers (
   synced_at         timestamptz not null default now()
 );
 
--- One row per title.
+
 create table public.books (
   id          text primary key check (id ~ '^BK-\d{5}$'),
   title       text not null,
@@ -54,12 +30,12 @@ create table public.books (
   pub_year    int check (pub_year between 1400 and 2100),
   shelf       text not null,
   description text,
-  archived_at timestamptz,             -- set = archived (Jira LIB-29); history is kept
+  archived_at timestamptz,             
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
 
--- One row per physical copy of a title.
+
 create table public.copies (
   id        bigint generated always as identity primary key,
   book_id   text not null references public.books(id),
@@ -69,7 +45,7 @@ create table public.copies (
   unique (book_id, copy_code)
 );
 
--- One row per borrowing. Returning fills in returned_on and return_condition.
+
 create table public.loans (
   tx               text primary key check (tx ~ '^TX-\d{4}-\d{4}$'),
   student_id       text not null references public.borrowers(student_id),
@@ -85,11 +61,11 @@ create table public.loans (
   check ((returned_on is null) = (return_condition is null)),
   check (return_condition is distinct from 'damaged' or coalesce(trim(damage_notes), '') <> '')
 );
--- A copy can be on only one open loan at a time.
+
 create unique index loans_one_open_per_copy on public.loans (copy_id) where returned_on is null;
 create index loans_student on public.loans (student_id);
 
--- Things a student must settle. Pending ones block borrowing or clearance.
+
 create table public.obligations (
   id              text primary key check (id ~ '^OB-\d{4}$'),
   student_id      text not null references public.borrowers(student_id),
@@ -105,7 +81,7 @@ create table public.obligations (
 );
 create index obligations_student on public.obligations (student_id);
 
--- Every attempt to send a clearance decision to the SIS, kept as a log.
+
 create table public.clearance_sends (
   id         bigint generated always as identity primary key,
   student_id text not null references public.borrowers(student_id),
@@ -118,9 +94,7 @@ create table public.clearance_sends (
 );
 create index clearance_sends_student on public.clearance_sends (student_id, sent_at desc);
 
--- ---------- Read-only views (they follow the same access rules as the tables) ----------
 
--- Books currently out, with days overdue.
 create view public.current_loans with (security_invoker = true) as
 select l.tx, l.student_id, c.book_id, c.copy_code, l.borrowed_on, l.due_on,
        greatest(0, current_date - l.due_on) as days_overdue
@@ -128,7 +102,7 @@ from public.loans l
 join public.copies c on c.id = l.copy_id
 where l.returned_on is null;
 
--- Copies per title: total, on the shelf, on loan, out of circulation.
+
 create view public.book_availability with (security_invoker = true) as
 select b.id as book_id,
        count(c.id)                                                  as total_copies,
@@ -139,7 +113,7 @@ from public.books b
 left join public.copies c on c.book_id = b.id
 group by b.id;
 
--- What the SIS currently shows for each student: the last successful send, or Pending.
+
 create view public.sis_clearance with (security_invoker = true) as
 select br.student_id,
        coalesce(s.decision, 'Pending') as sis_shows,
@@ -151,12 +125,11 @@ left join lateral (
   order by sent_at desc limit 1
 ) s on true;
 
--- ---------- Access rules ----------
 
 create schema if not exists private;
 grant usage on schema private to authenticated;
 
--- True when the signed-in user is listed in staff.
+
 create or replace function private.is_staff()
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.staff where user_id = (select auth.uid()));
@@ -164,18 +137,18 @@ $$;
 revoke all on function private.is_staff() from public;
 grant execute on function private.is_staff() to authenticated;
 
--- Nobody gets anything by default.
+
 revoke all on public.staff, public.borrowers, public.books, public.copies, public.loans,
               public.obligations, public.clearance_sends from anon, authenticated;
 revoke all on public.current_loans, public.book_availability, public.sis_clearance from anon, authenticated;
 
--- Staff table: a signed-in person can only see their own staff row. Rows are added by the admin in SQL.
+
 alter table public.staff enable row level security;
 grant select on public.staff to authenticated;
 create policy "own staff row" on public.staff for select to authenticated
   using (user_id = (select auth.uid()));
 
--- Library tables: staff can read; staff can add and update; nobody deletes.
+
 do $$
 declare t text;
 begin
@@ -187,13 +160,13 @@ begin
     execute format('create policy "staff update" on public.%I for update to authenticated using ((select private.is_staff())) with check ((select private.is_staff()))', t);
   end loop;
 end $$;
--- The clearance log is append-only.
+
 revoke update on public.clearance_sends from authenticated;
 
 grant select on public.current_loans, public.book_availability, public.sis_clearance to authenticated;
 grant usage on all sequences in schema public to authenticated;
 
--- ---------- Sample records (same as the prototype) ----------
+
 
 insert into public.borrowers (student_id, full_name, course, year_level, enrollment_status) values
   ('202614016', 'Jasmine Eliza Lambanog Ramirez', 'Bachelor of Science in Information Technology', 'Fourth Year', 'Not Enrolled'),
@@ -255,16 +228,14 @@ insert into public.books (id, title, author, isbn, subject, publisher, pub_year,
   ('BK-10950', 'Salt, Fat, Acid, Heat', 'Samin Nosrat', '978-1782112303', 'Hospitality Management', 'Canongate Books', 2017, 'G-25'),
   ('BK-10953', 'Tourism: Principles, Practices, Philosophies', 'Charles R. Goeldner', '978-0470440605', 'Hospitality Management', 'Wiley & Sons, Incorporated, John', 2003, 'G-26');
 
--- Copies: every title starts with its copies on the shelf ...
+
 insert into public.copies (book_id, copy_code)
 select v.book_id, 'C-' || lpad(n::text, 2, '0')
 from (values ('BK-10234', 5), ('BK-10421', 6), ('BK-10567', 3), ('BK-10678', 2),
              ('BK-10712', 4), ('BK-10755', 6), ('BK-10790', 3), ('BK-10812', 4),
              ('BK-10830', 2), ('BK-10833', 3), ('BK-10836', 4), ('BK-10839', 5), ('BK-10842', 2), ('BK-10845', 3), ('BK-10848', 4), ('BK-10851', 5), ('BK-10854', 2), ('BK-10857', 3), ('BK-10860', 4), ('BK-10863', 5), ('BK-10866', 2), ('BK-10869', 3), ('BK-10872', 4), ('BK-10875', 5), ('BK-10878', 2), ('BK-10881', 3), ('BK-10884', 4), ('BK-10887', 5), ('BK-10890', 2), ('BK-10893', 3), ('BK-10896', 4), ('BK-10899', 5), ('BK-10902', 2), ('BK-10905', 3), ('BK-10908', 4), ('BK-10911', 5), ('BK-10914', 2), ('BK-10917', 3), ('BK-10920', 4), ('BK-10923', 5), ('BK-10926', 2), ('BK-10929', 3), ('BK-10932', 4), ('BK-10935', 5), ('BK-10938', 2), ('BK-10941', 3), ('BK-10944', 4), ('BK-10947', 5), ('BK-10950', 2), ('BK-10953', 3)) v(book_id, total)
 cross join generate_series(1, v.total) n;
--- (All copies start on the shelf: nothing is out on loan, missing or set aside.)
 
--- Loans: all returned; no book is out.
 insert into public.loans (tx, student_id, copy_id, borrowed_on, due_on, returned_on, return_condition, damage_notes)
 select v.tx, v.student_id, c.id, v.borrowed_on::date, v.due_on::date, v.returned_on::date, v.cond, v.notes
 from (values
@@ -287,7 +258,7 @@ insert into public.obligations (id, student_id, book_id, loan_tx, type, status, 
   ('OB-0036', '202614148', 'BK-10790', null,           'Damaged Book',    'Resolved', '2026-11-05', 'Repair cost settled on 15 Nov 2026.', '2026-11-15'),
   ('OB-0022', '202614067', 'BK-10712', null,           'Damaged Book',    'Resolved', '2026-10-20', 'Settled on 5 Nov 2026.', '2026-11-05');
 
--- The one clearance already sent: Jaimeeluz, Cleared (matches the SIS).
+
 insert into public.clearance_sends (student_id, decision, reasons, result, http_code, sent_at) values
   ('202614067', 'Cleared', '{}', 'sent', 200, '2026-11-16 09:42:00+08');
 
