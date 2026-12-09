@@ -184,3 +184,16 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.au
 if(CLOUD)bootCloud();
 render();
 sisBoot();
+// ---- Newer version check ----
+// GitHub Pages lets browsers keep an old copy of the page for ~10 minutes. Each build writes version.json; when it
+// differs from this page's LMS_BUILD, the page reloads itself (on open, when the tab comes back, every 5 minutes).
+// It never reloads in the middle of work (books picked, a save running, a dialog open): it shows a note instead.
+async function verCheck(boot){if(!window.LMS_BUILD||location.protocol==='file:')return;
+ try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(!v||v===window.LMS_BUILD)return;
+  const k='sinag-lms-reload-'+v;if(sessionStorage.getItem(k))return; // already reloaded once for this version: no loop
+  const busy=S.modal||S.co.picks.length||S.co.saving||Object.values(S.send).includes('busy');
+  if(!boot&&busy){if(S.verNote!==v){S.verNote=v;toast('','A newer version of the site is ready','Finish what you are doing, then reload the page (Ctrl+F5).');render()}return}
+  sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}catch(e){}}
+verCheck(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')verCheck()});
+setInterval(()=>verCheck(),5*60*1000);
