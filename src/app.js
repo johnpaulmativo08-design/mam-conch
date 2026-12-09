@@ -84,7 +84,7 @@ const A={
  copick(id){S.co.matches=[];coLookup(id)},coretry(){coLookup(S.co.pending)},
  cooutage(){S.co.outage=!S.co.outage;render()},cofail(){S.co.fail=!S.co.fail;render()},
  cochange(){const p=S.co.picks;S.co=blankCo();S.co.picks=p;render();focusId('co-q')},
- coadd(id){const C=S.co,b=bk(id),e=C.sid&&eligibility(C.sid);if(!e||!e.ok||!b.avail||C.picks.includes(id))return;if(C.picks.length>=e.left){C.err='Limit reached: '+esc(st(C.sid).name)+' can borrow '+plural(e.left,'more book')+'.';render();return}C.picks.push(id);C.err='';render()},
+ coadd(id){const C=S.co,b=bk(id),e=C.sid&&eligibility(C.sid);if(!e||!e.ok||!b.avail||C.picks.includes(id))return;if(activeLoans(C.sid).some(l=>l.book===id)){C.err=esc(st(C.sid).name)+' already has a copy of '+esc(b.title)+'. A student can borrow only one copy of each book.';render();return}if(C.picks.length>=e.left){C.err='Limit reached: '+esc(st(C.sid).name)+' can borrow '+plural(e.left,'more book')+'.';render();return}C.picks.push(id);C.err='';render()},
  coremove(id){S.co.picks=S.co.picks.filter(x=>x!==id);S.co.err='';render()},
  coconfirm(){const C=S.co,s=st(C.sid);openModal(()=>confirmModal('Confirm borrowing?',`<p style="margin:0">Issue ${plural(C.picks.length,'book')} to <b>${esc(s.name)}</b> (${C.sid}), due <b>${DUE}</b>:</p><ul class="plain">${C.picks.map(id=>`<li>${esc(bk(id).title)} <span class="muted">· ${id}</span></li>`).join('')}</ul><p class="muted" style="margin:0">Copies on the shelf go down by one for each title.</p>`,'Confirm borrowing','cosave'))},
  cosave:coSave,coback(){S.co.result=null;render()},coretrysave(){S.co.fail=false;S.co.result=null;coSave()},
