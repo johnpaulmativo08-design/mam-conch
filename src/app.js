@@ -1,5 +1,5 @@
 const app=document.getElementById('app');
-const VIEW={dashboard,attention,borrowing:checkout,returning:checkin,loans:loansView,books:catalog,students,clearance:clearanceView,obligations,history:historyView,reports,integration,settings};
+const VIEW={dashboard,attention,borrowing:checkout,returning:checkin,loans:loansView,books:catalog,students,clearance:clearanceView,obligations,history:historyView,reports,integration};
 function render(){
  const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
  let html=!S.authed?loginView():shell((['borrowing','students','clearance'].includes(S.view)?sisBanner():'')+(VIEW[S.view]||dashboard)());
@@ -130,9 +130,6 @@ const A={
 
  reptype(t){S.rep.type=t;render()},
  export(){toast('b','Export prepared',S.rep.type+' report'+(S.rep.type==='Borrowing'?', '+S.rep.from+' to '+S.rep.to:'')+'. CSV download is simulated in this prototype.');render()},
- ntog(k){S.set.notif[k]=!S.set.notif[k];toast('','Preference saved','Notification setting updated.');render()},
- saveprof(){toast('','Profile saved','Your account details were updated.');render()},
- testapi(){S.apiTest='busy';render();setTimeout(()=>{S.apiTest='ok';log('GET','/api/health','200',120);toast('','Connection OK','The SIS answered in 120 ms.');render()},900)},
 
  sistab(t){S.sis.tab=t;S.sis.sid=null;S.navOpen=false;render();window.scrollTo(0,0)},sisopen(id){S.sis.sid=id;render();window.scrollTo(0,0)},
 };

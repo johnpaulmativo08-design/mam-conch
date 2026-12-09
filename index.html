@@ -691,9 +691,9 @@ ul.plain li{margin:5px 0}
 .sugg-all{margin-top:6px;box-shadow:none;animation:none}
 
 </style>
-<script>window.LMS_BUILD='00676db9f4'</script>
-<script src="config.js?v=00676db9f4"></script>
-<script>if(window.LMS_CONFIG&&(LMS_CONFIG.supabaseUrl||LMS_CONFIG.sisUrl))document.write('<script src="assets/vendor/supabase.js?v=00676db9f4"><\/script>')</script>
+<script>window.LMS_BUILD='198f3cfe9a'</script>
+<script src="config.js?v=198f3cfe9a"></script>
+<script>if(window.LMS_CONFIG&&(LMS_CONFIG.supabaseUrl||LMS_CONFIG.sisUrl))document.write('<script src="assets/vendor/supabase.js?v=198f3cfe9a"><\/script>')</script>
 </head><body>
 <div id="app"></div>
 <script>
@@ -903,11 +903,11 @@ const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,demo:false
  ob:{st:'Pending',type:'All',q:''},lo:{st:'All',q:''},hi:{type:'All',q:''},cl:{dec:'All',sync:'All',q:''},at:{type:'All'},
  send:{},sendSim:'normal',
  rep:{type:'Borrowing',from:'2026-10-01',to:'2026-11-16'},
- set:{notif:{overdue:true,api:true,daily:false}},
+ 
  sis:{tab:'dash',sid:null},
  sort:{},pg:{},bookEdit:null,editVals:null
 };
-const VIEWS=['dashboard','attention','borrowing','returning','loans','books','students','clearance','obligations','history','reports','integration','settings'];
+const VIEWS=['dashboard','attention','borrowing','returning','loans','books','students','clearance','obligations','history','reports','integration'];
 function go(v){if(!VIEWS.includes(v))v='dashboard';S.view=v;S.pop=null;S.navOpen=false;S.menu=null;S.gqOpen=false;if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}render();window.scrollTo(0,0)}
 function toast(k,title,msg){S.toast={k,title,msg};clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render()},4500)}
 
@@ -948,7 +948,7 @@ const TNAV=[
  ['books','Books'],
  ['Students',[['students','Students & borrowers','users'],['obligations','Obligations','file'],['history','Borrowing history','hist']]],
  ['clearance','Clearance',()=>sids().filter(id=>syncState(id)!=='Up to date').length],
- ['Reports',[['reports','Reports','chart'],['integration','SIS connection','api'],['settings','Settings','gear']]]
+ ['Reports',[['reports','Reports','chart'],['integration','SIS connection','api']]]
 ];
 const navOn=n=>Array.isArray(n[1])?n[1].some(x=>x[0]===S.view):S.view===n[0];
 function topNav(){
@@ -983,7 +983,7 @@ function globalSearch(){
 }
 function popover(){
  if(S.pop==='notif'){const a=actionItems();return `<div class="pop" role="dialog" aria-label="Notifications"><div class="pop-h"><h3>Needs attention</h3><button class="link" data-a="go" data-v="attention">View all</button></div>${a.length?a.slice(0,6).map(x=>`<button class="pi" data-a="${x.act}" data-v="${esc(x.v)}">${badge(x.k==='r'?'Overdue':x.k==='a'?'Pending':'Borrowed',x.tag)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(''):'<div class="empty"><b>Nothing needs attention</b></div>'}</div>`}
- return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
+ return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
 }
 
 function loginView(){
@@ -1261,14 +1261,6 @@ function integration(){
  return phead([['Dashboard','dashboard'],'Reports & administration','SIS connection'],'SIS connection','The library reads student records from the Student Information System (Group B) and saves each clearance decision there. The SIS’s own access rules decide what the library account may read and change.')+
  sisConnPanel();
 }
-function settings(){
- const N=S.set.notif,api=S.apiTest||'ok';
- return phead([['Dashboard','dashboard'],'Reports & administration','Settings'],'Settings','Your account and the connection to the Student Information System.')+
- `<div class="grid g-1-1">`+panel('Account',`<fieldset><legend>Profile</legend><div class="fgrid">${field('s1','Full name','<input class="inp" id="s1" value="${esc(ME.name)}" autocomplete="name">')}${field('s2','Email','<input class="inp" id="s2" type="email" value="${esc(ME.email)}" autocomplete="email">')}${field('s3','Role','<input class="inp" id="s3" value="Librarian" disabled>',{help:'Set by the library administrator.'})}${field('s4','Desk','<input class="inp" id="s4" value="Main circulation desk">')}</div></fieldset>`,{foot:'<button class="btn btn-pri" data-a="saveprof">Save profile</button>'})+
- `<div class="stack">`+
- panel('SIS connection',`<dl class="dl"><dt>Status</dt><dd>${sisLive()?badge('Returned','Connected'):badge('Failed','Not connected')}</dd><dt>Address</dt><dd class="mono">${esc(SISC.sisUrl||'Not set')}</dd><dt>Clearance updates</dt><dd class="mono">library_clearances</dd></dl>`,{foot:`<button class="btn" data-a="go" data-v="integration">Open SIS connection</button>`})+
- panel('System',`<dl class="dl"><dt>Version</dt><dd>Prototype 3.0</dd><dt>Records</dt><dd>${CLOUD?'Live database (Supabase)':'Sample data'}</dd><dt>Date</dt><dd>${TODAY}</dd><dt>Owner</dt><dd>Group A · Library</dd></dl>`)+`</div></div>`;
-}
 
 const sb=CLOUD?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
 const PAL=['#183451','#6B2F36','#2E3B33','#4B3F63','#264653','#6E3B2E','#3B4A2E','#5A4A2A','#527A9B','#5B3F2E'];
@@ -1429,7 +1421,7 @@ async function sisSignOut(){try{await SIS.client.auth.signOut({scope:'local'})}c
 const sisBanner=()=>SIS_ON&&!sisLive()?`<div style="margin:0 0 14px">${note(SIS.state==='err'?'r':'a',SIS.state==='checking'?'Connecting to the SIS…':SIS.state==='err'?'Not connected to the SIS':'Not connected to the SIS yet',SIS.state==='checking'?'Loading students from the Student Information System.':(SIS.state==='err'?esc(SIS.err)+' ':'')+(CLOUD?'Showing students saved in the library database. ':'Showing sample students. ')+'<button class="link" data-a="go" data-v="integration">Connect in SIS connection</button>')}</div>`:'';
 
 const app=document.getElementById('app');
-const VIEW={dashboard,attention,borrowing:checkout,returning:checkin,loans:loansView,books:catalog,students,clearance:clearanceView,obligations,history:historyView,reports,integration,settings};
+const VIEW={dashboard,attention,borrowing:checkout,returning:checkin,loans:loansView,books:catalog,students,clearance:clearanceView,obligations,history:historyView,reports,integration};
 function render(){
  const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
  let html=!S.authed?loginView():shell((['borrowing','students','clearance'].includes(S.view)?sisBanner():'')+(VIEW[S.view]||dashboard)());
@@ -1560,9 +1552,6 @@ const A={
 
  reptype(t){S.rep.type=t;render()},
  export(){toast('b','Export prepared',S.rep.type+' report'+(S.rep.type==='Borrowing'?', '+S.rep.from+' to '+S.rep.to:'')+'. CSV download is simulated in this prototype.');render()},
- ntog(k){S.set.notif[k]=!S.set.notif[k];toast('','Preference saved','Notification setting updated.');render()},
- saveprof(){toast('','Profile saved','Your account details were updated.');render()},
- testapi(){S.apiTest='busy';render();setTimeout(()=>{S.apiTest='ok';log('GET','/api/health','200',120);toast('','Connection OK','The SIS answered in 120 ms.');render()},900)},
 
  sistab(t){S.sis.tab=t;S.sis.sid=null;S.navOpen=false;render();window.scrollTo(0,0)},sisopen(id){S.sis.sid=id;render();window.scrollTo(0,0)},
 };

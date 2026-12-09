@@ -204,11 +204,11 @@ const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,demo:false
  ob:{st:'Pending',type:'All',q:''},lo:{st:'All',q:''},hi:{type:'All',q:''},cl:{dec:'All',sync:'All',q:''},at:{type:'All'},
  send:{},sendSim:'normal',
  rep:{type:'Borrowing',from:'2026-10-01',to:'2026-11-16'},
- set:{notif:{overdue:true,api:true,daily:false}},
+ 
  sis:{tab:'dash',sid:null},
  sort:{},pg:{},bookEdit:null,editVals:null
 };
-const VIEWS=['dashboard','attention','borrowing','returning','loans','books','students','clearance','obligations','history','reports','integration','settings'];
+const VIEWS=['dashboard','attention','borrowing','returning','loans','books','students','clearance','obligations','history','reports','integration'];
 function go(v){if(!VIEWS.includes(v))v='dashboard';S.view=v;S.pop=null;S.navOpen=false;S.menu=null;S.gqOpen=false;if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}render();window.scrollTo(0,0)}
 function toast(k,title,msg){S.toast={k,title,msg};clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render()},4500)}
 
@@ -249,7 +249,7 @@ const TNAV=[
  ['books','Books'],
  ['Students',[['students','Students & borrowers','users'],['obligations','Obligations','file'],['history','Borrowing history','hist']]],
  ['clearance','Clearance',()=>sids().filter(id=>syncState(id)!=='Up to date').length],
- ['Reports',[['reports','Reports','chart'],['integration','SIS connection','api'],['settings','Settings','gear']]]
+ ['Reports',[['reports','Reports','chart'],['integration','SIS connection','api']]]
 ];
 const navOn=n=>Array.isArray(n[1])?n[1].some(x=>x[0]===S.view):S.view===n[0];
 function topNav(){
@@ -284,7 +284,7 @@ function globalSearch(){
 }
 function popover(){
  if(S.pop==='notif'){const a=actionItems();return `<div class="pop" role="dialog" aria-label="Notifications"><div class="pop-h"><h3>Needs attention</h3><button class="link" data-a="go" data-v="attention">View all</button></div>${a.length?a.slice(0,6).map(x=>`<button class="pi" data-a="${x.act}" data-v="${esc(x.v)}">${badge(x.k==='r'?'Overdue':x.k==='a'?'Pending':'Borrowed',x.tag)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(''):'<div class="empty"><b>Nothing needs attention</b></div>'}</div>`}
- return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
+ return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
 }
 
 function loginView(){

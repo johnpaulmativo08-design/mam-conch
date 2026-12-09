@@ -108,11 +108,3 @@ function integration(){
  return phead([['Dashboard','dashboard'],'Reports & administration','SIS connection'],'SIS connection','The library reads student records from the Student Information System (Group B) and saves each clearance decision there. The SIS’s own access rules decide what the library account may read and change.')+
  sisConnPanel();
 }
-function settings(){
- const N=S.set.notif,api=S.apiTest||'ok';
- return phead([['Dashboard','dashboard'],'Reports & administration','Settings'],'Settings','Your account and the connection to the Student Information System.')+
- `<div class="grid g-1-1">`+panel('Account',`<fieldset><legend>Profile</legend><div class="fgrid">${field('s1','Full name','<input class="inp" id="s1" value="${esc(ME.name)}" autocomplete="name">')}${field('s2','Email','<input class="inp" id="s2" type="email" value="${esc(ME.email)}" autocomplete="email">')}${field('s3','Role','<input class="inp" id="s3" value="Librarian" disabled>',{help:'Set by the library administrator.'})}${field('s4','Desk','<input class="inp" id="s4" value="Main circulation desk">')}</div></fieldset>`,{foot:'<button class="btn btn-pri" data-a="saveprof">Save profile</button>'})+
- `<div class="stack">`+
- panel('SIS connection',`<dl class="dl"><dt>Status</dt><dd>${sisLive()?badge('Returned','Connected'):badge('Failed','Not connected')}</dd><dt>Address</dt><dd class="mono">${esc(SISC.sisUrl||'Not set')}</dd><dt>Clearance updates</dt><dd class="mono">library_clearances</dd></dl>`,{foot:`<button class="btn" data-a="go" data-v="integration">Open SIS connection</button>`})+
- panel('System',`<dl class="dl"><dt>Version</dt><dd>Prototype 3.0</dd><dt>Records</dt><dd>${CLOUD?'Live database (Supabase)':'Sample data'}</dd><dt>Date</dt><dd>${TODAY}</dd><dt>Owner</dt><dd>Group A · Library</dd></dl>`)+`</div></div>`;
-}
