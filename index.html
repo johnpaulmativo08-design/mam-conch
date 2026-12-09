@@ -721,7 +721,7 @@ ul.plain li{margin:5px 0}
 
 </style>
 <script src="config.js"></script>
-<script>if(window.LMS_CONFIG&&LMS_CONFIG.supabaseUrl)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
+<script>if(window.LMS_CONFIG&&(LMS_CONFIG.supabaseUrl||LMS_CONFIG.sisUrl))document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
 </head><body>
 <div id="app"></div>
 <script>
@@ -1005,7 +1005,7 @@ function shell(inner){
  ${S.navOpen?mobileNav():''}
  <main class="page${home?' home':''}" id="main">${inner}<footer class="foot"><span>Sinag University Library · Library Management System</span><span>Student records from the SIS (Group B) · Library records and clearance: this system (Group A)</span></footer></main></div>`;
 }
-function sisPill(){const x=D.api[0],ok=!x||x.code==='200';return `<button class="sispill ${ok?'ok':'bad'}" data-a="go" data-v="integration" aria-label="SIS ${ok?'connected':'connection problem'}, open SIS connection"><span class="d" aria-hidden="true"></span><span class="t">${ok?'SIS connected':'SIS connection problem'}</span></button>`}
+function sisPill(){const x=D.api[0],ok=SIS_ON?sisLive():(!x||x.code==='200');return `<button class="sispill ${ok?'ok':'bad'}" data-a="go" data-v="integration" aria-label="SIS ${ok?'connected':'connection problem'}, open SIS connection"><span class="d" aria-hidden="true"></span><span class="t">${ok?'SIS connected':SIS_ON?'SIS not connected':'SIS connection problem'}</span></button>`}
 function searchHits(q){
  q=q.trim().toLowerCase();if(!q)return null;
  const s=sids().filter(id=>(id+' '+st(id).name).toLowerCase().includes(q)).slice(0,5);
@@ -1050,7 +1050,7 @@ function dashboard(){
  const borrowedToday=D.loans.filter(l=>l.out===TODAY).length+D.history.filter(h=>h.out===TODAY).length,returnedToday=D.history.filter(h=>h.date===TODAY).length;
  const dueSoon=D.loans.filter(l=>!l.late&&d2n(l.due)>=t0).sort((a,b)=>d2n(a.due)-d2n(b.due)),dueWeek=dueSoon.filter(l=>d2n(l.due)-t0<=wk).length;
  const retWeek=D.history.filter(h=>t0-d2n(h.date)<wk&&d2n(h.date)<=t0).length;
- const hr=CLOUD?new Date().getHours():10,open=hr>=8&&hr<17,api=D.api[0],sisOk=!api||api.code==='200';
+ const hr=CLOUD?new Date().getHours():10,open=hr>=8&&hr<17,api=D.api[0],sisOk=SIS_ON?sisLive():(!api||api.code==='200');
  const hour=new Date().getHours(),greet=!CLOUD||hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
  const ev=events().sort((a,b)=>d2n(b.date)-d2n(a.date)).slice(0,5);
  const avail=b=>b.avail===0?'r':b.avail/b.total<.5?'a':'g';
@@ -1066,7 +1066,7 @@ function dashboard(){
  <div><span>Desk status</span><span class="ok${open?'':' off'}">${open?'Open':'Closed'} · 8:00 AM – 5:00 PM</span></div>
  <div><span>Borrowed today</span><b>${borrowedToday}</b></div><div><span>Returned today</span><b>${returnedToday}</b></div>
  <div><span>Due back this week</span><b>${dueWeek}</b></div>
- <div><span>SIS connection</span><button class="ok${sisOk?'':' bad'}" data-a="go" data-v="integration">${sisOk?'Connected':'Problem'}</button></div></aside></div></section>
+ <div><span>SIS connection</span><button class="ok${sisOk?'':' bad'}" data-a="go" data-v="integration">${sisOk?'Connected':SIS_ON?'Not connected':'Problem'}</button></div></aside></div></section>
  <div class="home-in"><div class="home-grid"><div class="stack">
  <section class="hstats" id="ops" aria-label="Library summary">${stat('loans','out','var(--b-bg)','var(--b)',D.loans.length,'Books on loan')}${stat('loans|Overdue','hist','var(--r-bg)','var(--r)',od.length,'Overdue',1)}${stat('history|Returned','check','var(--g-bg)','var(--g)',retWeek,'Returns this week')}${stat('obligations','file','var(--a-bg)','var(--a)',pend,'Open obligations')}${stat('books','book','var(--soft)','var(--steel)',AB.length,'Total books')}</section>
  ${panel(`The collection <span class="psub">${plural(AB.length,'title')} · a mix from every subject</span>`,`<div class="shelf">${shelfPick(AB,16).map(b=>`<button class="bk" data-a="bookview" data-v="${b.id}" aria-label="${esc(b.title)}, ${b.avail} of ${b.total} on the shelf, shelf ${b.shelf}">${b.cover?`<img src="${b.cover}" alt="" loading="lazy">`:`<span class="spine" style="background:${b.color}">${esc(b.title)}</span>`}<b>${esc(b.title)}</b><small>${esc(b.author)}</small><span class="bm"><span class="call">${b.shelf}</span>${badge(avail(b)==='g'?'Available':avail(b)==='a'?'Pending':'Overdue',b.avail+'/'+b.total)}</span></button>`).join('')}</div>`,{flush:1,aria:'The collection',acts:`<button class="link" data-a="go" data-v="books">Browse all ${AB.length} →</button>`})}
@@ -1103,7 +1103,7 @@ function checkout(){
   L+=`<p class="lbl-t sugg-h">All students <span class="muted">(${all.length})</span></p><ul class="sugg sugg-all" aria-label="All students">${all.map(id=>{const s=st(id);return `<li><button type="button" data-a="copick" data-v="${id}"><span class="av">${esc(initials(s.name))}</span><span class="t"><b>${esc(s.name)}</b><small><span class="mono">${id}</span> · ${esc(s.short)} · ${esc(s.yl)}</small></span>${s.status==='Enrolled'?'':badge('Not Enrolled','Not enrolled')}</button></li>`}).join('')}</ul>`}
  if(C.phase==='busy')L+=`<div style="margin-top:14px">${skel(4)}<p class="muted" style="font-size:12.5px;margin:10px 0 0">Retrieving the record from the Student Information System…</p></div>`;
  if(C.phase==='nf')L+=`<div style="margin-top:12px">${note('r','No student found','Check the student number.')}</div>`;
- if(C.phase==='fail')L+=`<div style="margin-top:12px">${note('r','The SIS is not responding','The student record could not be retrieved. No library records were changed.',`<button class="btn btn-sm" style="margin-top:8px" data-a="coretry">${ic('refresh',14)}Try again</button>`)}</div>`;
+ if(C.phase==='fail')L+=`<div style="margin-top:12px">${note('r','The SIS is not responding',(sisLive()&&C.err?esc(C.err)+' ':'The student record could not be retrieved. ')+'No library records were changed.',`<button class="btn btn-sm" style="margin-top:8px" data-a="coretry">${ic('refresh',14)}Try again</button>`)}</div>`;
  if(C.phase==='pick')L+=`<div style="margin-top:12px"><p class="lbl-t" style="margin:0 0 6px">${C.matches.length} students match. Select one:</p><ul class="list" style="border:1px solid var(--line);border-radius:var(--rad)">${C.matches.map(id=>`<li><button class="link" data-a="copick" data-v="${id}">${esc(st(id).name)}</button> <span class="muted">· ${id} · ${st(id).short}</span></li>`).join('')}</ul></div>`;
  if(sid&&C.phase==='ok'){
   const c=clearance(sid);
@@ -1239,12 +1239,12 @@ function sendBlock(sid){
  const sent=D.sent[sid],cur=sisStatus(sid),dec=clearance(sid).decision,sync=syncState(sid),x=S.send[sid]||'idle';
  let state;
  if(x==='busy')state=`<div>${skel(2)}<p class="muted" style="font-size:12.5px;margin:8px 0 0">Sending to the Student Information System…</p></div>`;
- else if(x==='fail')state=note('r','The SIS did not respond','The update timed out, so the SIS still shows '+cur+'. Nothing was lost. Send it again.');
- else if(x==='unauth')state=note('r','The SIS rejected the update (401)','The library’s API key for the SIS may have expired. Ask Group B to reissue it, then send again.');
+ else if(x==='fail')state=note('r',sisLive()?'Not sent':'The SIS did not respond',sisLive()?esc((S.sendErr||{})[sid]||'')+' The SIS still shows '+cur+'.':'The update timed out, so the SIS still shows '+cur+'. Nothing was lost. Send it again.');
+ else if(x==='unauth')state=note('r',sisLive()?'The SIS refused the update':'The SIS rejected the update (401)',sisLive()?esc((S.sendErr||{})[sid]||''):'The library’s API key for the SIS may have expired. Ask Group B to reissue it, then send again.');
  else if(sync==='Up to date')state=note('g','The SIS is up to date','It shows '+dec+' (sent '+sent.time+').');
  else if(sync==='Not sent')state=note('a','Not sent yet','The SIS shows Pending until you send the library’s decision.');
  else state=note('a','The SIS is out of date','It still shows '+cur+' (sent '+sent.time+'). Send the new decision.');
- return `<dl class="dl cols"><div><dt>Library decision</dt><dd>${badge(dec)}</dd></div><div><dt>SIS shows</dt><dd>${badge(cur)}</dd></div><div><dt>Last sent</dt><dd>${sent?sent.time:'Never'}</dd></div></dl><div style="margin-top:12px">${state}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn btn-pri" data-a="clsend" data-v="${sid}"${sync==='Up to date'||x==='busy'?' disabled':''}>${ic('send',16)}${x==='fail'||x==='unauth'?'Send again':'Send “'+dec+'” to SIS'}</button></div>${simSend()}`;
+ return `<dl class="dl cols"><div><dt>Library decision</dt><dd>${badge(dec)}</dd></div><div><dt>SIS shows</dt><dd>${badge(cur)}</dd></div><div><dt>Last sent</dt><dd>${sent?sent.time:'Never'}</dd></div></dl><div style="margin-top:12px">${state}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn btn-pri" data-a="clsend" data-v="${sid}"${sync==='Up to date'||x==='busy'?' disabled':''}>${ic('send',16)}${x==='fail'||x==='unauth'?'Send again':'Send “'+dec+'” to SIS'}</button></div>${SIS_ON?'':simSend()}`;
 }
 const simSend=()=>`<div class="sim" style="margin-top:10px"><b>Demo control · SIS response</b><div class="row">${[['normal','Normal (200)'],['fail','Timeout (504)'],['unauth','Unauthorized (401)']].map(x=>`<button class="chip" aria-pressed="${S.sendSim===x[0]}" data-a="clsim" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
 function profile(sid){
@@ -1303,33 +1303,35 @@ function reports(){
 }
 
 // ================= SIS connection, settings, help =================
+function sisConnPanel(){
+ const f=SIS.f,t='Live connection';
+ if(!SIS_ON)return panel(t,note('n','Not set up','Add the SIS address and publishable key (sisUrl, sisKey) to config.js.'));
+ if(SIS.state==='checking')return panel(t,skel(3)+'<p class="muted" style="margin:8px 0 0;font-size:12.5px">Connecting to the Student Information System…</p>');
+ if(sisLive())return panel(t,`<dl class="dl"><dt>Status</dt><dd>${badge('Returned','Connected')}</dd><dt>Signed in as</dt><dd>${esc(SIS.email)}</dd><dt>Students</dt><dd>${plural(SIS.count,'student')} loaded · ${esc(SIS.loaded)}</dd><dt>SIS address</dt><dd class="mono">${esc(SISC.sisUrl)}</dd></dl>`,{foot:`<button class="btn" data-a="sisreload">${ic('refresh',16)}Reload students</button><button class="btn" data-a="sisout">Disconnect</button>`});
+ if(SIS.state==='err'&&SIS.email)return panel(t,note('r','Connected, but the SIS refused',esc(SIS.err)),{foot:`<button class="btn" data-a="sisretry">${ic('refresh',16)}Try again</button><button class="btn" data-a="sisout">Disconnect</button>`});
+ return panel(t,`${SIS.state==='err'?`<div style="margin-bottom:12px">${note('r','Could not connect',esc(SIS.err))}</div>`:''}<p class="muted" style="margin:0 0 12px">Sign in with the account Group B gave the library. Students are then read live from the SIS.</p>
+ <form data-a="sisin" novalidate class="stack" style="gap:10px;max-width:420px">${field('sis-e','SIS email',`<input class="inp" id="sis-e" type="email" autocomplete="off" value="${esc(f.email)}"${f.busy?' disabled':''}>`)}${field('sis-p','SIS password',`<input class="inp" id="sis-p" type="password" autocomplete="off"${f.busy?' disabled':''}>`)}
+ ${f.err?note('r','',esc(f.err)):''}<div><button class="btn btn-pri" type="submit"${f.busy?' disabled':''}>${f.busy?'Connecting…':'Connect to the SIS'}</button></div></form>`);
+}
 function integration(){
- return phead([['Dashboard','dashboard'],'Reports & administration','SIS connection'],'SIS connection','How this system works with the Student Information System (Group B). The library reads student records from the SIS and sends each clearance decision to it. Neither system writes to the other’s database.')+
- `<div class="grid g-1-1">`+panel('1 · Library reads a student record',`<pre class="code">GET /api/students/202614138
-
-200 OK
-{
-  "student_id": "202614138",
-  "first_name": "ArmalynJoy",
-  "last_name": "Krungkrung Sallutan",
-  "course": "Bachelor of Science in Information Technology",
-  "year_level": "Fourth Year",
-  "enrollment_status": "Enrolled"
-}</pre><p class="muted" style="margin:10px 0 0;font-size:12.5px">Errors: 404 student not found · 401 invalid API key · 504 timeout</p>`)+
- panel('2 · Library sends a clearance decision',`<pre class="code">POST /api/sis/library-clearances
-${esc(JSON.stringify(clearanceJson('202614138'),null,2))}
-
-200 OK
-{ "student_id": "202614138", "saved": true }</pre><p class="muted" style="margin:10px 0 0;font-size:12.5px">Only Cleared or Not Cleared is sent; the SIS shows Pending until then. The endpoint name is a proposal to confirm with Group B.</p>`)+`</div>`+
- panel('Who does what',table('who',[{label:'#'},{label:'Step'},{label:'Owner'}],[['Librarian enters a student number','Library'],['Library sends GET /api/students/{id}','Library'],['SIS reads its own database and returns JSON','SIS'],['Library checks its own loans and obligations','Library'],['Library decides Cleared or Not Cleared','Library'],['Library sends POST /api/sis/library-clearances','Library'],['SIS saves the result and logs it in Clearance Activity','SIS'],['SIS shows Pending for students with no decision yet','SIS']].map((r,i)=>({sv:[],cells:[i+1,r[0],r[1]==='SIS'?badge('Pending','SIS · Group B'):badge('Borrowed','Library · Group A')]})),{nopager:1,caption:'Responsibilities'}),{flush:1})+
- panel('API call log',table('apilog',[{label:'Time',sort:1},{label:'Direction'},{label:'Request'},{label:'Result',sort:1},{label:'Duration',sort:1,num:1}],D.api.map(a=>({k:a.code==='200'?'':'r',sv:[a.t,0,0,a.code,a.ms],cells:[a.t,'Library → SIS',`<span class="mono">${a.m} ${esc(a.p)}</span>`,a.code==='200'?badge('Returned','200 OK'):badge('Failed',a.code),a.ms>=1000?(a.ms/1000)+' s':a.ms+' ms']})),{caption:'API calls'}),{flush:1,sub:'Simulated in this prototype. No network requests are made.'});
+ return phead([['Dashboard','dashboard'],'Reports & administration','SIS connection'],'SIS connection','The library reads student records from the Student Information System (Group B) and saves each clearance decision there. The SIS’s own access rules decide what the library account may read and change.')+
+ sisConnPanel()+
+ `<div class="grid g-1-1">`+panel('1 · Library reads students',`<pre class="code">SIS table: students
+Read: student_id, name, course,
+      year_level, enrollment_status
+Only records not removed in the SIS.</pre><p class="muted" style="margin:10px 0 0;font-size:12.5px">All students load when you connect. Finding a student by number in Borrowing reads that record again, so it is always current.</p>`)+
+ panel('2 · Library saves a clearance decision',`<pre class="code">SIS table: library_clearances
+Save: student (SIS record) + status
+Status: Cleared or Not Cleared</pre><p class="muted" style="margin:10px 0 0;font-size:12.5px">The SIS shows Pending until the library sends a result. The SIS logs each change in its Clearance Activity.</p>`)+`</div>`+
+ panel('Who does what',table('who',[{label:'#'},{label:'Step'},{label:'Owner'}],[['Librarian connects with the library’s SIS account','Library'],['Library reads student records from the SIS','Library'],['SIS checks the account and returns only what it allows','SIS'],['Library checks its own loans and obligations','Library'],['Library decides Cleared or Not Cleared','Library'],['Library saves the decision in the SIS','Library'],['SIS shows the result and logs it in Clearance Activity','SIS'],['SIS shows Pending for students with no decision yet','SIS']].map((r,i)=>({sv:[],cells:[i+1,r[0],r[1]==='SIS'?badge('Pending','SIS · Group B'):badge('Borrowed','Library · Group A')]})),{nopager:1,caption:'Responsibilities'}),{flush:1})+
+ panel('Request log',table('apilog',[{label:'Time',sort:1},{label:'Direction'},{label:'Request'},{label:'Result',sort:1},{label:'Duration',sort:1,num:1}],D.api.map(a=>({k:a.code==='200'?'':'r',sv:[a.t,0,0,a.code,a.ms],cells:[a.t,'Library → SIS',`<span class="mono">${a.m} ${esc(a.p)}</span>`,a.code==='200'?badge('Returned','200 OK'):badge('Failed',a.code),a.ms>=1000?(a.ms/1000)+' s':a.ms+' ms']})),{caption:'Requests'}),{flush:1,sub:sisLive()?'Real requests to the SIS made in this session.':'Requests appear here once you connect.'});
 }
 function settings(){
  const N=S.set.notif,api=S.apiTest||'ok';
  return phead([['Dashboard','dashboard'],'Reports & administration','Settings'],'Settings','Your account, notifications and the connection to the Student Information System.')+
  `<div class="grid g-1-1">`+panel('Account',`<fieldset><legend>Profile</legend><div class="fgrid">${field('s1','Full name','<input class="inp" id="s1" value="${esc(ME.name)}" autocomplete="name">')}${field('s2','Email','<input class="inp" id="s2" type="email" value="${esc(ME.email)}" autocomplete="email">')}${field('s3','Role','<input class="inp" id="s3" value="Librarian" disabled>',{help:'Set by the library administrator.'})}${field('s4','Desk','<input class="inp" id="s4" value="Main circulation desk">')}</div></fieldset>`,{foot:'<button class="btn btn-pri" data-a="saveprof">Save profile</button>'})+
  `<div class="stack">`+panel('Notifications',`<ul class="checks">${[['overdue','Overdue books','Daily alert when a loan passes its due date'],['api','SIS connection problems','Alert when a request to the SIS fails'],['daily','Daily summary email','Circulation totals at 5:00 PM']].map(n=>`<li><span class="t"><label for="n-${n[0]}" style="font-weight:600">${n[1]}</label><small>${n[2]}</small></span><button class="switch" id="n-${n[0]}" role="switch" aria-checked="${N[n[0]]}" data-a="ntog" data-v="${n[0]}"></button></li>`).join('')}</ul>`)+
- panel('SIS connection',`<dl class="dl"><dt>Status</dt><dd>${api==='busy'?'<span class="muted">Testing…</span>':badge('Returned','Connected')}</dd><dt>Address</dt><dd class="mono">https://sis.sinag.edu.ph/api</dd><dt>Clearance updates</dt><dd class="mono">POST /api/sis/library-clearances</dd></dl>`,{foot:`<button class="btn" data-a="testapi"${api==='busy'?' disabled':''}>Test connection</button>`})+
+ panel('SIS connection',`<dl class="dl"><dt>Status</dt><dd>${sisLive()?badge('Returned','Connected'):badge('Failed','Not connected')}</dd><dt>Address</dt><dd class="mono">${esc(SISC.sisUrl||'Not set')}</dd><dt>Clearance updates</dt><dd class="mono">library_clearances</dd></dl>`,{foot:`<button class="btn" data-a="go" data-v="integration">Open SIS connection</button>`})+
  panel('System',`<dl class="dl"><dt>Version</dt><dd>Prototype 3.0</dd><dt>Records</dt><dd>${CLOUD?'Live database (Supabase)':'Sample data'}</dd><dt>Date</dt><dd>${TODAY}</dd><dt>Owner</dt><dd>Group A · Library</dd></dl>`)+`</div></div>`;
 }
 function help(){
@@ -1463,12 +1465,66 @@ async function cloudLogSend(sid,result,code){
  render();
 }
 
+// ================= Live link to the Student Information System (Group B) =================
+// The SIS keeps its records in its own Supabase project. config.js holds that project's address and
+// publishable key (public by design; the SIS's own access rules decide what an account may do).
+// The librarian signs in with an account Group B gives the library. Then:
+//  - students are read live from the SIS `students` table (no copied list),
+//  - "Send to SIS" saves Cleared / Not Cleared in the SIS `library_clearances` table.
+// Without config, or before signing in, the sample students are shown and nothing is sent.
+const SISC=window.LMS_CONFIG||{},SIS_ON=!!(SISC.sisUrl&&SISC.sisKey);
+const SIS={state:SIS_ON?'checking':'off',client:null,email:'',err:'',loaded:null,count:0,f:{email:'',pw:'',busy:false,err:''}};
+const SAMPLE={students:D.students,sent:D.sent};
+const SIS_COLS='id,student_id,name,first_name,middle_name,surname,suffix,course,year_level,enrollment_status,library_clearances(status,updated_at)';
+const YEARS=['','First Year','Second Year','Third Year','Fourth Year','Fifth Year'];
+const sisLive=()=>SIS.state==='on';
+// The SIS stores some courses as codes (IT, CS, HM, Psych) and some in full; both are turned into the full name and a short label.
+const COURSES=[['IT','Information Technology','BSIT'],['CS','Computer Science','BSCS'],['HM','Hospitality Management','BSHM'],['Psych','Psychology','BS Psych'],['CE','Civil Engineering','BSCE']];
+function courseInfo(c){const k=String(c||'').trim().replace(/^Bachelor of Science in\s*/i,''),x=COURSES.find(r=>r[0].toLowerCase()===k.toLowerCase()||r[1].toLowerCase()===k.toLowerCase()||r[2].toLowerCase()===k.toLowerCase());
+ return x?{course:'Bachelor of Science in '+x[1],short:x[2]}:{course:k?'Bachelor of Science in '+k:'',short:k?'BS '+k.split(/\s+/).map(w=>w[0]).join('').toUpperCase():''}}
+function sisTime(t){return t?new Date(t).toLocaleString('en-PH',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'}):''}
+function sisErr(e){const m=String(e&&e.message||e||'');
+ if(/invalid login|invalid credentials/i.test(m))return 'The SIS did not accept that email and password.';
+ if(/row-level security|permission denied|not allowed|42501/i.test(m+(e&&e.code)))return 'The SIS refused: this account is not allowed to do that. Ask Group B to give the library account access.';
+ if(/fetch|network|load failed/i.test(m))return 'Could not reach the SIS. Check the internet connection.';
+ return m||'Something went wrong talking to the SIS.'}
+function sisRow(r){const y=r.year_level,yl=typeof y==='number'?(YEARS[y]||'Year '+y):String(y||''),yn=YEARS.indexOf(yl);
+ const name=r.name||[r.first_name,r.middle_name,r.surname,r.suffix].filter(Boolean).join(' ');
+ const lc=Array.isArray(r.library_clearances)?r.library_clearances[0]:r.library_clearances;
+ return {sid:r.student_id,rec:{name,...courseInfo(r.course),year:yn>0?yn:9,yl,status:r.enrollment_status||'Not Enrolled',sisId:r.id},clr:lc&&lc.status?{status:lc.status,time:sisTime(lc.updated_at)}:null}}
+function sisApply(rows){const st2={},sent={};rows.forEach(r=>{const x=sisRow(r);if(!x.sid)return;st2[x.sid]=x.rec;if(x.clr)sent[x.sid]=x.clr});
+ // students with library records who are no longer in the SIS stay visible, marked as missing there
+ [...D.loans,...D.history,...D.obl].forEach(o=>{if(o.sid&&!st2[o.sid]&&SAMPLE.students[o.sid])st2[o.sid]={...SAMPLE.students[o.sid],status:'Not in SIS'}});
+ D.students=st2;D.sent=sent;SIS.count=rows.length;SIS.loaded=sisTime(new Date())}
+async function sisTimed(path,m,fn){const t0=performance.now();try{const r=await fn();if(r.error)throw r.error;log(m,path,'200',Math.round(performance.now()-t0));D.api[0].t=sisClock();return r}catch(e){log(m,path,e.status||e.code||'ERR',Math.round(performance.now()-t0));D.api[0].t=sisClock();throw e}}
+const sisClock=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+async function sisLoad(){const rows=[];for(let o=0;;o+=100){const {data}=await sisTimed('students (all)','GET',()=>SIS.client.from('students').select(SIS_COLS).is('deleted_at',null).order('student_id').range(o,o+99));rows.push(...data);if(data.length<100)break}sisApply(rows)}
+async function sisFetchOne(id){const {data}=await sisTimed('students?student_id='+id,'GET',()=>SIS.client.from('students').select(SIS_COLS).eq('student_id',id).is('deleted_at',null).maybeSingle());
+ if(!data)return null;const x=sisRow(data);D.students[id]=x.rec;if(x.clr)D.sent[id]=x.clr;else delete D.sent[id];D.sisSeen[id]=sisTime(new Date());return x.rec}
+async function sisSend(sid,status){const s=st(sid);if(!s||!s.sisId)throw new Error('This student has no record in the SIS.');
+ const {data}=await sisTimed('library_clearances ('+sid+')','POST',()=>SIS.client.from('library_clearances').upsert({student_id:s.sisId,status},{onConflict:'student_id'}).select('status,updated_at').maybeSingle());
+ if(!data||data.status!==status)throw new Error('The SIS did not confirm the update.');return data}
+async function sisConnect(){SIS.state='checking';if(!SIS.real){D.api=[];SIS.real=true}render();
+ try{await sisLoad();SIS.state='on';SIS.err=''}catch(e){SIS.state='err';SIS.err=sisErr(e);D.students=SAMPLE.students;D.sent=SAMPLE.sent}render()}
+async function sisBoot(){if(!SIS_ON)return;
+ if(typeof supabase==='undefined'){SIS.state='err';SIS.err='Could not load the connection library. Check the internet connection.';render();return}
+ SIS.client=supabase.createClient(SISC.sisUrl,SISC.sisKey,{auth:{storageKey:'sinag-lms-sis-auth',persistSession:true,autoRefreshToken:true}});
+ try{const {data:{session}}=await SIS.client.auth.getSession();if(!session){SIS.state='signin';render();return}SIS.email=session.user.email||'';await sisConnect()}
+ catch(e){SIS.state='err';SIS.err=sisErr(e);render()}}
+async function sisSignIn(){const f=SIS.f;if(f.busy)return;f.err='';if(!f.email.trim()||!f.pw){f.err='Enter the SIS email and password.';render();return}
+ f.busy=true;render();
+ try{const {data,error}=await SIS.client.auth.signInWithPassword({email:f.email.trim(),password:f.pw});if(error)throw error;SIS.email=data.user.email||f.email.trim();f.pw='';f.busy=false;await sisConnect();if(sisLive())toast('','Connected to the SIS',plural(SIS.count,'student')+' loaded from the Student Information System.')}
+ catch(e){f.busy=false;f.pw='';f.err=sisErr(e);render()}}
+async function sisSignOut(){try{await SIS.client.auth.signOut({scope:'local'})}catch(e){}SIS.state='signin';SIS.email='';D.students=SAMPLE.students;D.sent=SAMPLE.sent;S.co.sid=null;S.co.phase='';render();toast('','Disconnected from the SIS','Showing the sample students until you connect again.')}
+// banner on pages that show students while the live link is not on
+const sisBanner=()=>SIS_ON&&!sisLive()?`<div style="margin:0 0 14px">${note(SIS.state==='err'?'r':'a',SIS.state==='checking'?'Connecting to the SIS…':SIS.state==='err'?'Not connected to the SIS':'Not connected to the SIS yet',SIS.state==='checking'?'Loading students from the Student Information System.':(SIS.state==='err'?esc(SIS.err)+' ':'')+'Showing sample students. <button class="link" data-a="go" data-v="integration">Connect in SIS connection</button>')}</div>`:'';
+
 // ================= Render =================
 const app=document.getElementById('app');
 const VIEW={dashboard,attention,borrowing:checkout,returning:checkin,loans:loansView,books:catalog,students,clearance:clearanceView,obligations,history:historyView,reports,integration,settings,help};
 function render(){
  const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
- let html=!S.authed?loginView():S.view==='sis'?sisView():shell((VIEW[S.view]||dashboard)());
+ let html=!S.authed?loginView():S.view==='sis'?sisView():shell((['borrowing','students','clearance'].includes(S.view)?sisBanner():'')+(VIEW[S.view]||dashboard)());
  if(S.modal)html+=S.modal.html();
  if(S.toast)html+=`<div class="toast ${S.toast.k||''}" role="status" aria-live="polite"><div style="flex:1"><b>${S.toast.title}</b><p>${S.toast.msg}</p></div><button class="iconbtn" data-a="toastx" aria-label="Dismiss notification">${ic('x',16)}</button></div>`;
  app.className=S.demo?'demo-on':'';app.innerHTML=html;
@@ -1485,6 +1541,7 @@ function coFind(q){
  const C=S.co;q=(q!=null?q:val('co-q')).trim();C.q=q;C.err='';C.matches=[];
  if(!q){C.phase='nf';render();focusId('co-q');return}
  const ids=sids();let m=ids.filter(id=>id===q);if(!m.length)m=ids.filter(id=>st(id).name.toLowerCase().includes(q.toLowerCase()));
+ if(!m.length&&/^\d{9}$/.test(q)&&sisLive()){coLookup(q);return}
  if(!m.length&&/^\d{9}$/.test(q)){C.phase='busy';C.sid=null;render();setTimeout(()=>{log('GET','/api/students/'+q,'404',140);C.phase='nf';render();focusId('co-q')},700);return}
  if(!m.length){C.phase='nf';C.sid=null;render();focusId('co-q');return}
  if(m.length>1){C.phase='pick';C.matches=m;C.sid=null;render();return}
@@ -1492,6 +1549,7 @@ function coFind(q){
 }
 function coLookup(id){
  const C=S.co;C.phase='busy';C.sid=null;C.pending=id;C.q=id;render();
+ if(sisLive()){sisFetchOne(id).then(s=>{if(C.pending!==id)return;if(!s){C.phase='nf';render();focusId('co-q');return}C.sid=id;C.phase='ok';const e=eligibility(id);if(e.ok&&C.picks.length>e.left)C.picks=C.picks.slice(0,e.left);render();if(e.ok)focusId('co-bq')}).catch(e=>{if(C.pending!==id)return;C.phase='fail';C.err=sisErr(e);render()});return}
  setTimeout(()=>{const p='/api/students/'+id;if(C.outage){log('GET',p,'504',10000);C.phase='fail';C.outage=false;render();return}
   log('GET',p,'200',230);D.sisSeen[id]=TODAY+', '+stamp();C.sid=id;C.phase='ok';const e=eligibility(id);if(e.ok&&C.picks.length>e.left)C.picks=C.picks.slice(0,e.left);render();if(e.ok)focusId('co-bq')},800);
 }
@@ -1589,7 +1647,10 @@ const A={
  obresolveask(id){const o=D.obl.find(x=>x.id===id);S.resolving=id;S.modal={html:()=>confirmModal('Mark '+o.id+' as resolved?',`<p style="margin:0">Record that <b>${esc(st(o.sid).name)}</b> has settled this ${o.type.toLowerCase()} (${esc(bk(o.book).title)}).${o.loan?' The book is recorded as returned in good condition.':''}</p>`,'Mark resolved','obresolve')};render()},
  obresolve(){resolveOb(S.resolving);S.modal=null;render()},obreset(){S.ob={st:'All',type:'All',q:''};render()},
  clsim(v){S.sendSim=v;render()},
- clsend(sid){if(!sid||S.send[sid]==='busy')return;S.pop=null;S.send[sid]='busy';render();setTimeout(()=>{const p='/api/sis/library-clearances';if(S.sendSim==='fail'){log('POST',p,'504',10000);S.send[sid]='fail';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'failed',504);toast('r','Clearance not sent','The SIS did not respond. '+esc(st(sid).name)+'’s result was not delivered; send it again.')}else if(S.sendSim==='unauth'){log('POST',p,'401',60);S.send[sid]='unauth';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'rejected',401);toast('r','Clearance rejected','The SIS rejected the update (401).')}else if(CLOUD){log('POST',p,'200',200);cloudLogSend(sid,'sent',200);return}else{log('POST',p,'200',200);const dec=clearance(sid).decision,t=TODAY+', '+stamp(),prev=sisStatus(sid);D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.')}render()},1000)},
+ sisout(){sisSignOut()},sisretry(){sisConnect()},sisreload(){if(sisLive())sisConnect().then(()=>{if(sisLive())toast('','Students reloaded',plural(SIS.count,'student')+' loaded from the SIS.')})},
+ clsend(sid){if(!sid||S.send[sid]==='busy')return;S.pop=null;S.send[sid]='busy';render();
+  if(sisLive()){const dec=clearance(sid).decision,prev=sisStatus(sid);S.sendErr=S.sendErr||{};sisSend(sid,dec).then(r=>{const t=sisTime(r.updated_at)||sisTime(new Date());D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.');render()}).catch(e=>{S.sendErr[sid]=sisErr(e);S.send[sid]=/refused/.test(S.sendErr[sid])?'unauth':'fail';toast('r','Clearance not sent',esc(S.sendErr[sid]));render()});return}
+  setTimeout(()=>{const p='/api/sis/library-clearances';if(S.sendSim==='fail'){log('POST',p,'504',10000);S.send[sid]='fail';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'failed',504);toast('r','Clearance not sent','The SIS did not respond. '+esc(st(sid).name)+'’s result was not delivered; send it again.')}else if(S.sendSim==='unauth'){log('POST',p,'401',60);S.send[sid]='unauth';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'rejected',401);toast('r','Clearance rejected','The SIS rejected the update (401).')}else if(CLOUD){log('POST',p,'200',200);cloudLogSend(sid,'sent',200);return}else{log('POST',p,'200',200);const dec=clearance(sid).decision,t=TODAY+', '+stamp(),prev=sisStatus(sid);D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.')}render()},1000)},
  // reports, settings
  reptype(t){S.rep.type=t;render()},
  export(){toast('b','Export prepared',S.rep.type+' report'+(S.rep.type==='Borrowing'?', '+S.rep.from+' to '+S.rep.to:'')+'. CSV download is simulated in this prototype.');render()},
@@ -1626,6 +1687,7 @@ document.addEventListener('submit',e=>{
  if(a==='login'){const L=S.login;L.email=val('le');L.pw=document.getElementById('lp').value;L.err='';if(!L.email||!L.pw){L.err='Enter your email and password.';render();return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)){L.err='Enter a complete email address, for example name@sinag.edu.ph.';render();focusId('le');return}L.busy=true;render();if(CLOUD){cloudSignIn(L.email,L.pw).then(()=>{L.busy=false;L.pw='';let h=location.hash.slice(1);go(VIEWS.includes(h)?h:'dashboard')}).catch(e=>{L.busy=false;L.err=e.message;render();focusId('lp')});return}setTimeout(()=>{L.busy=false;if(L.email.toLowerCase()!=='librarian@sinag.edu.ph'||L.pw!=='demo1234'){L.err='The email or password is incorrect. Try again or reset your password.';render();focusId('lp');return}S.authed=true;let h=location.hash.slice(1);go(VIEWS.includes(h)?h:'dashboard')},700)}
  if(a==='newpw'){const L=S.login,p1=document.getElementById('np1').value,p2=document.getElementById('np2').value;L.err='';if(p1.length<8){L.err='Use at least 8 characters.';render();return}if(p1!==p2){L.err='The two passwords do not match.';render();return}L.busy=true;render();sb.auth.updateUser({password:p1}).then(async({data,error})=>{L.busy=false;if(error){L.err=error.message;render();return}L.recovery=false;try{await afterAuth(data.user);toast('','Password updated','You are signed in.');go('dashboard')}catch(e){L.err=e.message;render()}})}
  if(a==='forgot'){if(CLOUD){const em=val('fe');S.login.email=em;sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(({error})=>{if(error)toast('r','Could not send the link',esc(error.message));else S.login.sent=true;render()});return}S.login.sent=true;render()}
+ if(a==='sisin'){SIS.f.email=val('sis-e');SIS.f.pw=document.getElementById('sis-p').value;sisSignIn()}
  if(a==='gsearch'){const h=searchHits(S.gq);if(h&&h.n){const t=h.s[0]?['stuopen',h.s[0]]:h.b[0]?['bookview',h.b[0].id]:['retopen',h.l[0].tx];S.gq='';S.gqOpen=false;A[t[0]](t[1])}}
  if(a==='deskgo'){const q=val('desk-q'),T=S.desk.tab,exact=sids().find(id=>id===q);
   if(T==='borrow'){S.co=blankCo();go('borrowing');if(q)coFind(q);else focusId('co-q')}
@@ -1642,6 +1704,7 @@ document.addEventListener('change',e=>{const p=e.target.dataset.sel;if(!p)return
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.authed&&VIEWS.includes(h)&&h!==S.view)A.go(h)});
 if(CLOUD)bootCloud();
 render();
+sisBoot();
 
 </script>
 </body></html>

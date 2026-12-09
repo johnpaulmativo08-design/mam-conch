@@ -278,7 +278,7 @@ function shell(inner){
  ${S.navOpen?mobileNav():''}
  <main class="page${home?' home':''}" id="main">${inner}<footer class="foot"><span>Sinag University Library · Library Management System</span><span>Student records from the SIS (Group B) · Library records and clearance: this system (Group A)</span></footer></main></div>`;
 }
-function sisPill(){const x=D.api[0],ok=!x||x.code==='200';return `<button class="sispill ${ok?'ok':'bad'}" data-a="go" data-v="integration" aria-label="SIS ${ok?'connected':'connection problem'}, open SIS connection"><span class="d" aria-hidden="true"></span><span class="t">${ok?'SIS connected':'SIS connection problem'}</span></button>`}
+function sisPill(){const x=D.api[0],ok=SIS_ON?sisLive():(!x||x.code==='200');return `<button class="sispill ${ok?'ok':'bad'}" data-a="go" data-v="integration" aria-label="SIS ${ok?'connected':'connection problem'}, open SIS connection"><span class="d" aria-hidden="true"></span><span class="t">${ok?'SIS connected':SIS_ON?'SIS not connected':'SIS connection problem'}</span></button>`}
 function searchHits(q){
  q=q.trim().toLowerCase();if(!q)return null;
  const s=sids().filter(id=>(id+' '+st(id).name).toLowerCase().includes(q)).slice(0,5);

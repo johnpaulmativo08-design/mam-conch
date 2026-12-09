@@ -3,15 +3,15 @@ import base64, pathlib, sys
 D = pathlib.Path(sys.argv[1]).resolve()
 seal = 'data:image/jpeg;base64,' + base64.b64encode((D / "seal.jpg").read_bytes()).decode()
 css = (D / 'app.css').read_text(encoding='utf-8')
-js = '\n'.join((D / f).read_text(encoding='utf-8') for f in ['core.js', 'views1.js', 'views2.js', 'db.js', 'app.js']).replace('__SEAL__', seal)
+js = '\n'.join((D / f).read_text(encoding='utf-8') for f in ['core.js', 'views1.js', 'views2.js', 'db.js', 'sis.js', 'app.js']).replace('__SEAL__', seal)
 html = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
         '<title>Sinag Library LMS</title>\n'
         # Fonts, covers and photos are local files (assets/), so nothing is fetched from the internet in demo mode.
         '<style>\n' + css + '\n</style>\n'
         # config.js holds the Supabase Project URL + publishable key (empty = demo with sample records)
         '<script src="config.js"></script>\n'
-        # The live-database library is loaded only when config.js has a Project URL (it needs the internet anyway).
-        '<script>if(window.LMS_CONFIG&&LMS_CONFIG.supabaseUrl)document.write(\'<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\\/script>\')</script>\n'
+        # The Supabase library is loaded only when config.js has a library or SIS address (both need the internet anyway).
+        '<script>if(window.LMS_CONFIG&&(LMS_CONFIG.supabaseUrl||LMS_CONFIG.sisUrl))document.write(\'<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\\/script>\')</script>\n'
         '</head><body>\n<div id="app"></div>\n<script>\n' + js + '\n</script>\n</body></html>\n')
 (D.parent / 'index.html').write_text(html, encoding='utf-8')
 print('ok', len(html))

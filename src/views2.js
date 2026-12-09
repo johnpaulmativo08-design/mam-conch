@@ -42,12 +42,12 @@ function sendBlock(sid){
  const sent=D.sent[sid],cur=sisStatus(sid),dec=clearance(sid).decision,sync=syncState(sid),x=S.send[sid]||'idle';
  let state;
  if(x==='busy')state=`<div>${skel(2)}<p class="muted" style="font-size:12.5px;margin:8px 0 0">Sending to the Student Information System…</p></div>`;
- else if(x==='fail')state=note('r','The SIS did not respond','The update timed out, so the SIS still shows '+cur+'. Nothing was lost. Send it again.');
- else if(x==='unauth')state=note('r','The SIS rejected the update (401)','The library’s API key for the SIS may have expired. Ask Group B to reissue it, then send again.');
+ else if(x==='fail')state=note('r',sisLive()?'Not sent':'The SIS did not respond',sisLive()?esc((S.sendErr||{})[sid]||'')+' The SIS still shows '+cur+'.':'The update timed out, so the SIS still shows '+cur+'. Nothing was lost. Send it again.');
+ else if(x==='unauth')state=note('r',sisLive()?'The SIS refused the update':'The SIS rejected the update (401)',sisLive()?esc((S.sendErr||{})[sid]||''):'The library’s API key for the SIS may have expired. Ask Group B to reissue it, then send again.');
  else if(sync==='Up to date')state=note('g','The SIS is up to date','It shows '+dec+' (sent '+sent.time+').');
  else if(sync==='Not sent')state=note('a','Not sent yet','The SIS shows Pending until you send the library’s decision.');
  else state=note('a','The SIS is out of date','It still shows '+cur+' (sent '+sent.time+'). Send the new decision.');
- return `<dl class="dl cols"><div><dt>Library decision</dt><dd>${badge(dec)}</dd></div><div><dt>SIS shows</dt><dd>${badge(cur)}</dd></div><div><dt>Last sent</dt><dd>${sent?sent.time:'Never'}</dd></div></dl><div style="margin-top:12px">${state}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn btn-pri" data-a="clsend" data-v="${sid}"${sync==='Up to date'||x==='busy'?' disabled':''}>${ic('send',16)}${x==='fail'||x==='unauth'?'Send again':'Send “'+dec+'” to SIS'}</button></div>${simSend()}`;
+ return `<dl class="dl cols"><div><dt>Library decision</dt><dd>${badge(dec)}</dd></div><div><dt>SIS shows</dt><dd>${badge(cur)}</dd></div><div><dt>Last sent</dt><dd>${sent?sent.time:'Never'}</dd></div></dl><div style="margin-top:12px">${state}</div><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn btn-pri" data-a="clsend" data-v="${sid}"${sync==='Up to date'||x==='busy'?' disabled':''}>${ic('send',16)}${x==='fail'||x==='unauth'?'Send again':'Send “'+dec+'” to SIS'}</button></div>${SIS_ON?'':simSend()}`;
 }
 const simSend=()=>`<div class="sim" style="margin-top:10px"><b>Demo control · SIS response</b><div class="row">${[['normal','Normal (200)'],['fail','Timeout (504)'],['unauth','Unauthorized (401)']].map(x=>`<button class="chip" aria-pressed="${S.sendSim===x[0]}" data-a="clsim" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>`;
 function profile(sid){
@@ -106,33 +106,35 @@ function reports(){
 }
 
 // ================= SIS connection, settings, help =================
+function sisConnPanel(){
+ const f=SIS.f,t='Live connection';
+ if(!SIS_ON)return panel(t,note('n','Not set up','Add the SIS address and publishable key (sisUrl, sisKey) to config.js.'));
+ if(SIS.state==='checking')return panel(t,skel(3)+'<p class="muted" style="margin:8px 0 0;font-size:12.5px">Connecting to the Student Information System…</p>');
+ if(sisLive())return panel(t,`<dl class="dl"><dt>Status</dt><dd>${badge('Returned','Connected')}</dd><dt>Signed in as</dt><dd>${esc(SIS.email)}</dd><dt>Students</dt><dd>${plural(SIS.count,'student')} loaded · ${esc(SIS.loaded)}</dd><dt>SIS address</dt><dd class="mono">${esc(SISC.sisUrl)}</dd></dl>`,{foot:`<button class="btn" data-a="sisreload">${ic('refresh',16)}Reload students</button><button class="btn" data-a="sisout">Disconnect</button>`});
+ if(SIS.state==='err'&&SIS.email)return panel(t,note('r','Connected, but the SIS refused',esc(SIS.err)),{foot:`<button class="btn" data-a="sisretry">${ic('refresh',16)}Try again</button><button class="btn" data-a="sisout">Disconnect</button>`});
+ return panel(t,`${SIS.state==='err'?`<div style="margin-bottom:12px">${note('r','Could not connect',esc(SIS.err))}</div>`:''}<p class="muted" style="margin:0 0 12px">Sign in with the account Group B gave the library. Students are then read live from the SIS.</p>
+ <form data-a="sisin" novalidate class="stack" style="gap:10px;max-width:420px">${field('sis-e','SIS email',`<input class="inp" id="sis-e" type="email" autocomplete="off" value="${esc(f.email)}"${f.busy?' disabled':''}>`)}${field('sis-p','SIS password',`<input class="inp" id="sis-p" type="password" autocomplete="off"${f.busy?' disabled':''}>`)}
+ ${f.err?note('r','',esc(f.err)):''}<div><button class="btn btn-pri" type="submit"${f.busy?' disabled':''}>${f.busy?'Connecting…':'Connect to the SIS'}</button></div></form>`);
+}
 function integration(){
- return phead([['Dashboard','dashboard'],'Reports & administration','SIS connection'],'SIS connection','How this system works with the Student Information System (Group B). The library reads student records from the SIS and sends each clearance decision to it. Neither system writes to the other’s database.')+
- `<div class="grid g-1-1">`+panel('1 · Library reads a student record',`<pre class="code">GET /api/students/202614138
-
-200 OK
-{
-  "student_id": "202614138",
-  "first_name": "ArmalynJoy",
-  "last_name": "Krungkrung Sallutan",
-  "course": "Bachelor of Science in Information Technology",
-  "year_level": "Fourth Year",
-  "enrollment_status": "Enrolled"
-}</pre><p class="muted" style="margin:10px 0 0;font-size:12.5px">Errors: 404 student not found · 401 invalid API key · 504 timeout</p>`)+
- panel('2 · Library sends a clearance decision',`<pre class="code">POST /api/sis/library-clearances
-${esc(JSON.stringify(clearanceJson('202614138'),null,2))}
-
-200 OK
-{ "student_id": "202614138", "saved": true }</pre><p class="muted" style="margin:10px 0 0;font-size:12.5px">Only Cleared or Not Cleared is sent; the SIS shows Pending until then. The endpoint name is a proposal to confirm with Group B.</p>`)+`</div>`+
- panel('Who does what',table('who',[{label:'#'},{label:'Step'},{label:'Owner'}],[['Librarian enters a student number','Library'],['Library sends GET /api/students/{id}','Library'],['SIS reads its own database and returns JSON','SIS'],['Library checks its own loans and obligations','Library'],['Library decides Cleared or Not Cleared','Library'],['Library sends POST /api/sis/library-clearances','Library'],['SIS saves the result and logs it in Clearance Activity','SIS'],['SIS shows Pending for students with no decision yet','SIS']].map((r,i)=>({sv:[],cells:[i+1,r[0],r[1]==='SIS'?badge('Pending','SIS · Group B'):badge('Borrowed','Library · Group A')]})),{nopager:1,caption:'Responsibilities'}),{flush:1})+
- panel('API call log',table('apilog',[{label:'Time',sort:1},{label:'Direction'},{label:'Request'},{label:'Result',sort:1},{label:'Duration',sort:1,num:1}],D.api.map(a=>({k:a.code==='200'?'':'r',sv:[a.t,0,0,a.code,a.ms],cells:[a.t,'Library → SIS',`<span class="mono">${a.m} ${esc(a.p)}</span>`,a.code==='200'?badge('Returned','200 OK'):badge('Failed',a.code),a.ms>=1000?(a.ms/1000)+' s':a.ms+' ms']})),{caption:'API calls'}),{flush:1,sub:'Simulated in this prototype. No network requests are made.'});
+ return phead([['Dashboard','dashboard'],'Reports & administration','SIS connection'],'SIS connection','The library reads student records from the Student Information System (Group B) and saves each clearance decision there. The SIS’s own access rules decide what the library account may read and change.')+
+ sisConnPanel()+
+ `<div class="grid g-1-1">`+panel('1 · Library reads students',`<pre class="code">SIS table: students
+Read: student_id, name, course,
+      year_level, enrollment_status
+Only records not removed in the SIS.</pre><p class="muted" style="margin:10px 0 0;font-size:12.5px">All students load when you connect. Finding a student by number in Borrowing reads that record again, so it is always current.</p>`)+
+ panel('2 · Library saves a clearance decision',`<pre class="code">SIS table: library_clearances
+Save: student (SIS record) + status
+Status: Cleared or Not Cleared</pre><p class="muted" style="margin:10px 0 0;font-size:12.5px">The SIS shows Pending until the library sends a result. The SIS logs each change in its Clearance Activity.</p>`)+`</div>`+
+ panel('Who does what',table('who',[{label:'#'},{label:'Step'},{label:'Owner'}],[['Librarian connects with the library’s SIS account','Library'],['Library reads student records from the SIS','Library'],['SIS checks the account and returns only what it allows','SIS'],['Library checks its own loans and obligations','Library'],['Library decides Cleared or Not Cleared','Library'],['Library saves the decision in the SIS','Library'],['SIS shows the result and logs it in Clearance Activity','SIS'],['SIS shows Pending for students with no decision yet','SIS']].map((r,i)=>({sv:[],cells:[i+1,r[0],r[1]==='SIS'?badge('Pending','SIS · Group B'):badge('Borrowed','Library · Group A')]})),{nopager:1,caption:'Responsibilities'}),{flush:1})+
+ panel('Request log',table('apilog',[{label:'Time',sort:1},{label:'Direction'},{label:'Request'},{label:'Result',sort:1},{label:'Duration',sort:1,num:1}],D.api.map(a=>({k:a.code==='200'?'':'r',sv:[a.t,0,0,a.code,a.ms],cells:[a.t,'Library → SIS',`<span class="mono">${a.m} ${esc(a.p)}</span>`,a.code==='200'?badge('Returned','200 OK'):badge('Failed',a.code),a.ms>=1000?(a.ms/1000)+' s':a.ms+' ms']})),{caption:'Requests'}),{flush:1,sub:sisLive()?'Real requests to the SIS made in this session.':'Requests appear here once you connect.'});
 }
 function settings(){
  const N=S.set.notif,api=S.apiTest||'ok';
  return phead([['Dashboard','dashboard'],'Reports & administration','Settings'],'Settings','Your account, notifications and the connection to the Student Information System.')+
  `<div class="grid g-1-1">`+panel('Account',`<fieldset><legend>Profile</legend><div class="fgrid">${field('s1','Full name','<input class="inp" id="s1" value="${esc(ME.name)}" autocomplete="name">')}${field('s2','Email','<input class="inp" id="s2" type="email" value="${esc(ME.email)}" autocomplete="email">')}${field('s3','Role','<input class="inp" id="s3" value="Librarian" disabled>',{help:'Set by the library administrator.'})}${field('s4','Desk','<input class="inp" id="s4" value="Main circulation desk">')}</div></fieldset>`,{foot:'<button class="btn btn-pri" data-a="saveprof">Save profile</button>'})+
  `<div class="stack">`+panel('Notifications',`<ul class="checks">${[['overdue','Overdue books','Daily alert when a loan passes its due date'],['api','SIS connection problems','Alert when a request to the SIS fails'],['daily','Daily summary email','Circulation totals at 5:00 PM']].map(n=>`<li><span class="t"><label for="n-${n[0]}" style="font-weight:600">${n[1]}</label><small>${n[2]}</small></span><button class="switch" id="n-${n[0]}" role="switch" aria-checked="${N[n[0]]}" data-a="ntog" data-v="${n[0]}"></button></li>`).join('')}</ul>`)+
- panel('SIS connection',`<dl class="dl"><dt>Status</dt><dd>${api==='busy'?'<span class="muted">Testing…</span>':badge('Returned','Connected')}</dd><dt>Address</dt><dd class="mono">https://sis.sinag.edu.ph/api</dd><dt>Clearance updates</dt><dd class="mono">POST /api/sis/library-clearances</dd></dl>`,{foot:`<button class="btn" data-a="testapi"${api==='busy'?' disabled':''}>Test connection</button>`})+
+ panel('SIS connection',`<dl class="dl"><dt>Status</dt><dd>${sisLive()?badge('Returned','Connected'):badge('Failed','Not connected')}</dd><dt>Address</dt><dd class="mono">${esc(SISC.sisUrl||'Not set')}</dd><dt>Clearance updates</dt><dd class="mono">library_clearances</dd></dl>`,{foot:`<button class="btn" data-a="go" data-v="integration">Open SIS connection</button>`})+
  panel('System',`<dl class="dl"><dt>Version</dt><dd>Prototype 3.0</dd><dt>Records</dt><dd>${CLOUD?'Live database (Supabase)':'Sample data'}</dd><dt>Date</dt><dd>${TODAY}</dd><dt>Owner</dt><dd>Group A · Library</dd></dl>`)+`</div></div>`;
 }
 function help(){

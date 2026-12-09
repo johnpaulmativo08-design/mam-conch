@@ -3,7 +3,7 @@ const app=document.getElementById('app');
 const VIEW={dashboard,attention,borrowing:checkout,returning:checkin,loans:loansView,books:catalog,students,clearance:clearanceView,obligations,history:historyView,reports,integration,settings,help};
 function render(){
  const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
- let html=!S.authed?loginView():S.view==='sis'?sisView():shell((VIEW[S.view]||dashboard)());
+ let html=!S.authed?loginView():S.view==='sis'?sisView():shell((['borrowing','students','clearance'].includes(S.view)?sisBanner():'')+(VIEW[S.view]||dashboard)());
  if(S.modal)html+=S.modal.html();
  if(S.toast)html+=`<div class="toast ${S.toast.k||''}" role="status" aria-live="polite"><div style="flex:1"><b>${S.toast.title}</b><p>${S.toast.msg}</p></div><button class="iconbtn" data-a="toastx" aria-label="Dismiss notification">${ic('x',16)}</button></div>`;
  app.className=S.demo?'demo-on':'';app.innerHTML=html;
@@ -20,6 +20,7 @@ function coFind(q){
  const C=S.co;q=(q!=null?q:val('co-q')).trim();C.q=q;C.err='';C.matches=[];
  if(!q){C.phase='nf';render();focusId('co-q');return}
  const ids=sids();let m=ids.filter(id=>id===q);if(!m.length)m=ids.filter(id=>st(id).name.toLowerCase().includes(q.toLowerCase()));
+ if(!m.length&&/^\d{9}$/.test(q)&&sisLive()){coLookup(q);return}
  if(!m.length&&/^\d{9}$/.test(q)){C.phase='busy';C.sid=null;render();setTimeout(()=>{log('GET','/api/students/'+q,'404',140);C.phase='nf';render();focusId('co-q')},700);return}
  if(!m.length){C.phase='nf';C.sid=null;render();focusId('co-q');return}
  if(m.length>1){C.phase='pick';C.matches=m;C.sid=null;render();return}
@@ -27,6 +28,7 @@ function coFind(q){
 }
 function coLookup(id){
  const C=S.co;C.phase='busy';C.sid=null;C.pending=id;C.q=id;render();
+ if(sisLive()){sisFetchOne(id).then(s=>{if(C.pending!==id)return;if(!s){C.phase='nf';render();focusId('co-q');return}C.sid=id;C.phase='ok';const e=eligibility(id);if(e.ok&&C.picks.length>e.left)C.picks=C.picks.slice(0,e.left);render();if(e.ok)focusId('co-bq')}).catch(e=>{if(C.pending!==id)return;C.phase='fail';C.err=sisErr(e);render()});return}
  setTimeout(()=>{const p='/api/students/'+id;if(C.outage){log('GET',p,'504',10000);C.phase='fail';C.outage=false;render();return}
   log('GET',p,'200',230);D.sisSeen[id]=TODAY+', '+stamp();C.sid=id;C.phase='ok';const e=eligibility(id);if(e.ok&&C.picks.length>e.left)C.picks=C.picks.slice(0,e.left);render();if(e.ok)focusId('co-bq')},800);
 }
@@ -124,7 +126,10 @@ const A={
  obresolveask(id){const o=D.obl.find(x=>x.id===id);S.resolving=id;S.modal={html:()=>confirmModal('Mark '+o.id+' as resolved?',`<p style="margin:0">Record that <b>${esc(st(o.sid).name)}</b> has settled this ${o.type.toLowerCase()} (${esc(bk(o.book).title)}).${o.loan?' The book is recorded as returned in good condition.':''}</p>`,'Mark resolved','obresolve')};render()},
  obresolve(){resolveOb(S.resolving);S.modal=null;render()},obreset(){S.ob={st:'All',type:'All',q:''};render()},
  clsim(v){S.sendSim=v;render()},
- clsend(sid){if(!sid||S.send[sid]==='busy')return;S.pop=null;S.send[sid]='busy';render();setTimeout(()=>{const p='/api/sis/library-clearances';if(S.sendSim==='fail'){log('POST',p,'504',10000);S.send[sid]='fail';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'failed',504);toast('r','Clearance not sent','The SIS did not respond. '+esc(st(sid).name)+'’s result was not delivered; send it again.')}else if(S.sendSim==='unauth'){log('POST',p,'401',60);S.send[sid]='unauth';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'rejected',401);toast('r','Clearance rejected','The SIS rejected the update (401).')}else if(CLOUD){log('POST',p,'200',200);cloudLogSend(sid,'sent',200);return}else{log('POST',p,'200',200);const dec=clearance(sid).decision,t=TODAY+', '+stamp(),prev=sisStatus(sid);D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.')}render()},1000)},
+ sisout(){sisSignOut()},sisretry(){sisConnect()},sisreload(){if(sisLive())sisConnect().then(()=>{if(sisLive())toast('','Students reloaded',plural(SIS.count,'student')+' loaded from the SIS.')})},
+ clsend(sid){if(!sid||S.send[sid]==='busy')return;S.pop=null;S.send[sid]='busy';render();
+  if(sisLive()){const dec=clearance(sid).decision,prev=sisStatus(sid);S.sendErr=S.sendErr||{};sisSend(sid,dec).then(r=>{const t=sisTime(r.updated_at)||sisTime(new Date());D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.');render()}).catch(e=>{S.sendErr[sid]=sisErr(e);S.send[sid]=/refused/.test(S.sendErr[sid])?'unauth':'fail';toast('r','Clearance not sent',esc(S.sendErr[sid]));render()});return}
+  setTimeout(()=>{const p='/api/sis/library-clearances';if(S.sendSim==='fail'){log('POST',p,'504',10000);S.send[sid]='fail';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'failed',504);toast('r','Clearance not sent','The SIS did not respond. '+esc(st(sid).name)+'’s result was not delivered; send it again.')}else if(S.sendSim==='unauth'){log('POST',p,'401',60);S.send[sid]='unauth';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'rejected',401);toast('r','Clearance rejected','The SIS rejected the update (401).')}else if(CLOUD){log('POST',p,'200',200);cloudLogSend(sid,'sent',200);return}else{log('POST',p,'200',200);const dec=clearance(sid).decision,t=TODAY+', '+stamp(),prev=sisStatus(sid);D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.')}render()},1000)},
  // reports, settings
  reptype(t){S.rep.type=t;render()},
  export(){toast('b','Export prepared',S.rep.type+' report'+(S.rep.type==='Borrowing'?', '+S.rep.from+' to '+S.rep.to:'')+'. CSV download is simulated in this prototype.');render()},
@@ -161,6 +166,7 @@ document.addEventListener('submit',e=>{
  if(a==='login'){const L=S.login;L.email=val('le');L.pw=document.getElementById('lp').value;L.err='';if(!L.email||!L.pw){L.err='Enter your email and password.';render();return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(L.email)){L.err='Enter a complete email address, for example name@sinag.edu.ph.';render();focusId('le');return}L.busy=true;render();if(CLOUD){cloudSignIn(L.email,L.pw).then(()=>{L.busy=false;L.pw='';let h=location.hash.slice(1);go(VIEWS.includes(h)?h:'dashboard')}).catch(e=>{L.busy=false;L.err=e.message;render();focusId('lp')});return}setTimeout(()=>{L.busy=false;if(L.email.toLowerCase()!=='librarian@sinag.edu.ph'||L.pw!=='demo1234'){L.err='The email or password is incorrect. Try again or reset your password.';render();focusId('lp');return}S.authed=true;let h=location.hash.slice(1);go(VIEWS.includes(h)?h:'dashboard')},700)}
  if(a==='newpw'){const L=S.login,p1=document.getElementById('np1').value,p2=document.getElementById('np2').value;L.err='';if(p1.length<8){L.err='Use at least 8 characters.';render();return}if(p1!==p2){L.err='The two passwords do not match.';render();return}L.busy=true;render();sb.auth.updateUser({password:p1}).then(async({data,error})=>{L.busy=false;if(error){L.err=error.message;render();return}L.recovery=false;try{await afterAuth(data.user);toast('','Password updated','You are signed in.');go('dashboard')}catch(e){L.err=e.message;render()}})}
  if(a==='forgot'){if(CLOUD){const em=val('fe');S.login.email=em;sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname}).then(({error})=>{if(error)toast('r','Could not send the link',esc(error.message));else S.login.sent=true;render()});return}S.login.sent=true;render()}
+ if(a==='sisin'){SIS.f.email=val('sis-e');SIS.f.pw=document.getElementById('sis-p').value;sisSignIn()}
  if(a==='gsearch'){const h=searchHits(S.gq);if(h&&h.n){const t=h.s[0]?['stuopen',h.s[0]]:h.b[0]?['bookview',h.b[0].id]:['retopen',h.l[0].tx];S.gq='';S.gqOpen=false;A[t[0]](t[1])}}
  if(a==='deskgo'){const q=val('desk-q'),T=S.desk.tab,exact=sids().find(id=>id===q);
   if(T==='borrow'){S.co=blankCo();go('borrowing');if(q)coFind(q);else focusId('co-q')}
@@ -177,3 +183,4 @@ document.addEventListener('change',e=>{const p=e.target.dataset.sel;if(!p)return
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.authed&&VIEWS.includes(h)&&h!==S.view)A.go(h)});
 if(CLOUD)bootCloud();
 render();
+sisBoot();

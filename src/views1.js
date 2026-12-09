@@ -14,7 +14,7 @@ function dashboard(){
  const borrowedToday=D.loans.filter(l=>l.out===TODAY).length+D.history.filter(h=>h.out===TODAY).length,returnedToday=D.history.filter(h=>h.date===TODAY).length;
  const dueSoon=D.loans.filter(l=>!l.late&&d2n(l.due)>=t0).sort((a,b)=>d2n(a.due)-d2n(b.due)),dueWeek=dueSoon.filter(l=>d2n(l.due)-t0<=wk).length;
  const retWeek=D.history.filter(h=>t0-d2n(h.date)<wk&&d2n(h.date)<=t0).length;
- const hr=CLOUD?new Date().getHours():10,open=hr>=8&&hr<17,api=D.api[0],sisOk=!api||api.code==='200';
+ const hr=CLOUD?new Date().getHours():10,open=hr>=8&&hr<17,api=D.api[0],sisOk=SIS_ON?sisLive():(!api||api.code==='200');
  const hour=new Date().getHours(),greet=!CLOUD||hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
  const ev=events().sort((a,b)=>d2n(b.date)-d2n(a.date)).slice(0,5);
  const avail=b=>b.avail===0?'r':b.avail/b.total<.5?'a':'g';
@@ -30,7 +30,7 @@ function dashboard(){
  <div><span>Desk status</span><span class="ok${open?'':' off'}">${open?'Open':'Closed'} · 8:00 AM – 5:00 PM</span></div>
  <div><span>Borrowed today</span><b>${borrowedToday}</b></div><div><span>Returned today</span><b>${returnedToday}</b></div>
  <div><span>Due back this week</span><b>${dueWeek}</b></div>
- <div><span>SIS connection</span><button class="ok${sisOk?'':' bad'}" data-a="go" data-v="integration">${sisOk?'Connected':'Problem'}</button></div></aside></div></section>
+ <div><span>SIS connection</span><button class="ok${sisOk?'':' bad'}" data-a="go" data-v="integration">${sisOk?'Connected':SIS_ON?'Not connected':'Problem'}</button></div></aside></div></section>
  <div class="home-in"><div class="home-grid"><div class="stack">
  <section class="hstats" id="ops" aria-label="Library summary">${stat('loans','out','var(--b-bg)','var(--b)',D.loans.length,'Books on loan')}${stat('loans|Overdue','hist','var(--r-bg)','var(--r)',od.length,'Overdue',1)}${stat('history|Returned','check','var(--g-bg)','var(--g)',retWeek,'Returns this week')}${stat('obligations','file','var(--a-bg)','var(--a)',pend,'Open obligations')}${stat('books','book','var(--soft)','var(--steel)',AB.length,'Total books')}</section>
  ${panel(`The collection <span class="psub">${plural(AB.length,'title')} · a mix from every subject</span>`,`<div class="shelf">${shelfPick(AB,16).map(b=>`<button class="bk" data-a="bookview" data-v="${b.id}" aria-label="${esc(b.title)}, ${b.avail} of ${b.total} on the shelf, shelf ${b.shelf}">${b.cover?`<img src="${b.cover}" alt="" loading="lazy">`:`<span class="spine" style="background:${b.color}">${esc(b.title)}</span>`}<b>${esc(b.title)}</b><small>${esc(b.author)}</small><span class="bm"><span class="call">${b.shelf}</span>${badge(avail(b)==='g'?'Available':avail(b)==='a'?'Pending':'Overdue',b.avail+'/'+b.total)}</span></button>`).join('')}</div>`,{flush:1,aria:'The collection',acts:`<button class="link" data-a="go" data-v="books">Browse all ${AB.length} →</button>`})}
@@ -67,7 +67,7 @@ function checkout(){
   L+=`<p class="lbl-t sugg-h">All students <span class="muted">(${all.length})</span></p><ul class="sugg sugg-all" aria-label="All students">${all.map(id=>{const s=st(id);return `<li><button type="button" data-a="copick" data-v="${id}"><span class="av">${esc(initials(s.name))}</span><span class="t"><b>${esc(s.name)}</b><small><span class="mono">${id}</span> · ${esc(s.short)} · ${esc(s.yl)}</small></span>${s.status==='Enrolled'?'':badge('Not Enrolled','Not enrolled')}</button></li>`}).join('')}</ul>`}
  if(C.phase==='busy')L+=`<div style="margin-top:14px">${skel(4)}<p class="muted" style="font-size:12.5px;margin:10px 0 0">Retrieving the record from the Student Information System…</p></div>`;
  if(C.phase==='nf')L+=`<div style="margin-top:12px">${note('r','No student found','Check the student number.')}</div>`;
- if(C.phase==='fail')L+=`<div style="margin-top:12px">${note('r','The SIS is not responding','The student record could not be retrieved. No library records were changed.',`<button class="btn btn-sm" style="margin-top:8px" data-a="coretry">${ic('refresh',14)}Try again</button>`)}</div>`;
+ if(C.phase==='fail')L+=`<div style="margin-top:12px">${note('r','The SIS is not responding',(sisLive()&&C.err?esc(C.err)+' ':'The student record could not be retrieved. ')+'No library records were changed.',`<button class="btn btn-sm" style="margin-top:8px" data-a="coretry">${ic('refresh',14)}Try again</button>`)}</div>`;
  if(C.phase==='pick')L+=`<div style="margin-top:12px"><p class="lbl-t" style="margin:0 0 6px">${C.matches.length} students match. Select one:</p><ul class="list" style="border:1px solid var(--line);border-radius:var(--rad)">${C.matches.map(id=>`<li><button class="link" data-a="copick" data-v="${id}">${esc(st(id).name)}</button> <span class="muted">· ${id} · ${st(id).short}</span></li>`).join('')}</ul></div>`;
  if(sid&&C.phase==='ok'){
   const c=clearance(sid);
