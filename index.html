@@ -999,8 +999,6 @@ function shell(inner){
  return `<div class="shell"><header class="tb"><button class="iconbtn tb-menu" data-a="${S.navOpen?'navclose':'navopen'}" aria-label="${S.navOpen?'Close':'Open'} navigation" aria-expanded="${S.navOpen}">${ic(S.navOpen?'x':'menu',20)}</button>
  <button class="tb-brand" data-a="go" data-v="dashboard" aria-label="Sinag University Library, go to Home"><img src="${SEAL}" alt=""><span><b>Sinag University Library</b><small>Library Management System</small></span></button>
  <nav class="tnav" aria-label="Main">${topNav()}</nav><span class="sp"></span>${globalSearch()}
- <button class="iconbtn tb-ic" data-a="go" data-v="help" data-tour="help" aria-label="Help and guidelines">${ic('help',19)}</button>
- <button class="iconbtn tb-ic" data-a="pop" data-v="notif" aria-label="Notifications, ${ai} items need attention" aria-expanded="${S.pop==='notif'}">${ic('bell',19)}${ai?`<span class="dot">${ai}</span>`:''}</button>
  <button class="who tb-who" data-a="pop" data-v="prof" aria-label="Account menu" aria-expanded="${S.pop==='prof'}"><span class="av" aria-hidden="true">${esc(initials(ME.name))}</span><span><b>${esc(ME.name)}</b><small>${ME.role}</small></span></button>${S.pop?popover():''}</header>
  ${S.navOpen?mobileNav():''}
  <main class="page${home?' home':''}" id="main">${inner}<footer class="foot"><span>Sinag University Library · Library Management System</span><span>Student records from the SIS (Group B) · Library records and clearance: this system (Group A)</span></footer></main></div>`;
