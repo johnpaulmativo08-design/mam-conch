@@ -4,9 +4,9 @@ A clickable prototype of the library system for Sinag University (Group A). It w
 Student Information System built by Group B: the library reads student records from the SIS and
 sends each student's library clearance (Cleared / Not Cleared) back to it.
 
-**Open it:** `index.html` is the whole site. It runs in any browser with no server or install.
+**Open it:** https://johnpaulmativo08-design.github.io/mam-conch/
 
-**Demo sign-in:** the account is filled in already (password `demo1234`).
+**Sign-in:** librarian staff accounts are kept in the library database (Supabase). Records (books, loans, returns, obligations) are saved there. Students are read live from the SIS after connecting under Reports → SIS connection.
 
 ## What it covers
 ## Used JIRA for objectives
