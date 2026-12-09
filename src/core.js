@@ -211,7 +211,7 @@ const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,demo:false
  sis:{tab:'dash',sid:null},
  sort:{},pg:{},bookEdit:null,editVals:null
 };
-const VIEWS=['dashboard','attention','borrowing','returning','loans','books','students','clearance','obligations','history','reports','integration','settings','help'];
+const VIEWS=['dashboard','attention','borrowing','returning','loans','books','students','clearance','obligations','history','reports','integration','settings'];
 function go(v){if(!VIEWS.includes(v))v='dashboard';S.view=v;S.pop=null;S.navOpen=false;S.menu=null;S.gqOpen=false;if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}render();window.scrollTo(0,0)}
 function toast(k,title,msg){S.toast={k,title,msg};clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render()},4500)}
 
@@ -265,7 +265,7 @@ function topNav(){
   return `<div class="tg"><button class="tn${on?' on':''}" data-a="menu" data-v="${n[0]}" aria-expanded="${open}" aria-haspopup="true">${n[0]}<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>${open?`<div class="dd" role="menu">${n[1].map(x=>`<button role="menuitem" class="${S.view===x[0]?'on':''}" data-a="go" data-v="${x[0]}">${ic(x[2],17)}${x[1]}</button>`).join('')}</div>`:''}</div>`}).join('');
 }
 function mobileNav(){
- return `<nav class="mnav" aria-label="Main">${TNAV.map(n=>Array.isArray(n[1])?`<h3>${n[0]}</h3>${n[1].map(x=>`<button class="${S.view===x[0]?'on':''}" data-a="go" data-v="${x[0]}">${ic(x[2],18)}${x[1]}</button>`).join('')}`:`<button class="${S.view===n[0]?'on':''}" data-a="go" data-v="${n[0]}">${ic(n[0]==='dashboard'?'dash':n[0]==='books'?'book':'cert',18)}${n[1]}</button>`).join('')}<h3>More</h3><button data-a="go" data-v="help">${ic('help',18)}Help & guidelines</button></nav>`;
+ return `<nav class="mnav" aria-label="Main">${TNAV.map(n=>Array.isArray(n[1])?`<h3>${n[0]}</h3>${n[1].map(x=>`<button class="${S.view===x[0]?'on':''}" data-a="go" data-v="${x[0]}">${ic(x[2],18)}${x[1]}</button>`).join('')}`:`<button class="${S.view===n[0]?'on':''}" data-a="go" data-v="${n[0]}">${ic(n[0]==='dashboard'?'dash':n[0]==='books'?'book':'cert',18)}${n[1]}</button>`).join('')}</nav>`;
 }
 function shell(inner){
  const ai=actionItems().length,home=S.view==='dashboard';
@@ -290,7 +290,7 @@ function globalSearch(){
 }
 function popover(){
  if(S.pop==='notif'){const a=actionItems();return `<div class="pop" role="dialog" aria-label="Notifications"><div class="pop-h"><h3>Needs attention</h3><button class="link" data-a="go" data-v="attention">View all</button></div>${a.length?a.slice(0,6).map(x=>`<button class="pi" data-a="${x.act}" data-v="${esc(x.v)}">${badge(x.k==='r'?'Overdue':x.k==='a'?'Pending':'Borrowed',x.tag)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(''):'<div class="empty"><b>Nothing needs attention</b></div>'}</div>`}
- return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi" role="menuitem" data-a="go" data-v="help">${ic('help',16)}Help & guidelines</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
+ return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
 }
 
 // ================= Sign-in =================

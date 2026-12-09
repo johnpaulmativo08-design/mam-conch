@@ -103,7 +103,7 @@ function reports(){
  panel(P.type+' report',table('rep-'+P.type,cols,rows,{caption:P.type+' report',empty:emptyBox('No records in this period','Widen the period to see more transactions.')}),{flush:1,sub:note2});
 }
 
-// ================= SIS connection, settings, help =================
+// ================= SIS connection, settings =================
 function sisConnPanel(){
  const f=SIS.f,t='Live connection';
  if(!SIS_ON)return panel(t,note('n','Not set up','Add the SIS address and publishable key (sisUrl, sisKey) to config.js.'));
@@ -125,21 +125,6 @@ function settings(){
  `<div class="stack">`+
  panel('SIS connection',`<dl class="dl"><dt>Status</dt><dd>${sisLive()?badge('Returned','Connected'):badge('Failed','Not connected')}</dd><dt>Address</dt><dd class="mono">${esc(SISC.sisUrl||'Not set')}</dd><dt>Clearance updates</dt><dd class="mono">library_clearances</dd></dl>`,{foot:`<button class="btn" data-a="go" data-v="integration">Open SIS connection</button>`})+
  panel('System',`<dl class="dl"><dt>Version</dt><dd>Prototype 3.0</dd><dt>Records</dt><dd>${CLOUD?'Live database (Supabase)':'Sample data'}</dd><dt>Date</dt><dd>${TODAY}</dd><dt>Owner</dt><dd>Group A · Library</dd></dl>`)+`</div></div>`;
-}
-function help(){
- const how=[['New borrowing','newbor','',['Open Borrowing.','Scan or type the student number and select Find.','Confirm every borrowing check passes.','Add up to three titles with copies on the shelf.','Review the transaction and select Confirm borrowing.']],
-  ['Return a book','go','returning',['Open Returning and enter the book ID, transaction ID or student.','Select the loan if several match.','Inspect the book and choose Good, Damaged or Missing.','For damage, describe it. Confirm the return.','Damaged or missing books create an obligation automatically.']],
-  ['Damaged or missing books','go','obligations',['Record the return as Damaged or Missing.','The student receives an obligation (repair, replacement or payment).','When it is settled, open the obligation and select Mark resolved.','Send the student’s updated clearance to the SIS.']],
-  ['Library clearance','go','clearance',['Open Library clearance.','Filter by Not sent or Out of date.','Open a student to see what is outstanding, or select Send to SIS.','The SIS shows Pending until you send a decision.']],
-  ['Archive a book','go','books',['Open the book’s record in Books.','Return any copies still on loan.','Select Archive and confirm.','The title leaves borrowing and the active catalog; its history stays. Use Restore to bring it back.']],
-  ['Find a student or book','go','dashboard',['Use the search box at the top of every page (press /).','Search by student name or number, book title, author, ISBN or transaction ID.','Select a result to open the record.']]];
- const labels=[['Available','At least one copy is on the shelf.'],['Unavailable','No copies on the shelf right now.'],['Archived','Withdrawn from normal use. History is kept; the title cannot be borrowed.'],['Borrowed','Borrowed and not yet due.'],['Overdue','Past the due date. Blocks borrowing and clearance.'],['Pending','An obligation not yet settled, or (in the SIS) no library decision sent yet.'],['Damaged','Returned damaged; an obligation is open or was settled.'],['Missing','Reported lost; replacement is required.'],['Resolved','The obligation has been settled.'],['Cleared','No library obligations.'],['Not Cleared','At least one library obligation is open.']];
- return phead([['Dashboard','dashboard'],'Help & guidelines'],'Help & guidelines','Procedures, library rules and what each status means.','')+
- `<div class="grid g-2-1"><div class="stack">`+panel('Procedures',how.map((x,i)=>`<details class="howto"${i?'':' open'}><summary>${x[0]}</summary><div class="in"><ol>${x[3].map(t=>`<li>${t}</li>`).join('')}</ol><button class="btn btn-sm" data-a="${x[1]}" data-v="${x[2]}">Open ${x[0].toLowerCase()}</button></div></details>`).join(''),{flush:1})+
- panel('Status labels',table('labels',[{label:'Label'},{label:'Meaning'}],labels.map(l=>({sv:[],cells:[badge(l[0]),l[1]]})),{nopager:1,caption:'Status labels'}),{flush:1})+`</div><div class="stack">`+
- panel('Library rules',`<ul class="plain"><li>Loans last <b>${LOAN_DAYS} days</b>.</li><li>A student may hold at most <b>${MAX_LOANS} books</b>.</li><li>One copy per title per student.</li><li>An overdue book or an unsettled missing or damaged item <b>blocks borrowing</b>.</li><li>Clearance requires no unreturned, overdue, missing or damaged books.</li><li>Clearance week: <b>16–27 November 2026</b>.</li></ul>`)+
- panel('If something goes wrong',`<ul class="plain"><li><b>Student not found:</b> ask the student to confirm their number with the Registrar.</li><li><b>SIS not responding:</b> wait a moment and try again. Nothing is lost.</li><li><b>Account problems:</b> contact the library administrator.</li></ul>`)+
- panel('Glossary',`<dl class="dl"><dt>SIS</dt><dd style="font-weight:400">Student Information System, run by Group B.</dd><dt>Borrowing</dt><dd style="font-weight:400">Issuing a book to a student.</dd><dt>Returning</dt><dd style="font-weight:400">Recording a returned book and its condition.</dd><dt>Obligation</dt><dd style="font-weight:400">Something a student must settle.</dd><dt>Clearance</dt><dd style="font-weight:400">Confirmation that a student owes the library nothing.</dd></dl>`)+`</div></div>`;
 }
 
 // ================= SIS demo (Group B stand-in) =================
