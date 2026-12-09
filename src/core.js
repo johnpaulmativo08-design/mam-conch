@@ -1,8 +1,8 @@
 "use strict";
-// Live database settings come from config.js (Project URL + publishable key). Empty = demo with sample records.
+
 const CFG=window.LMS_CONFIG||{};
 const CLOUD=!!(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase&&window.supabase.createClient);
-// ================= Icons (stroke, 24px grid) =================
+
 const IC={
  scan:'<path d="M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3"/><path d="M8 8v8M11 8v8M14 8v8M17 8v8"/>',
  dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
@@ -43,7 +43,6 @@ const ic=(n,s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="no
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SEAL='__SEAL__';
 
-// ================= Sample records (prototype date: Monday 16 Nov 2026) =================
 let TODAY='16 Nov 2026',DUE='30 Nov 2026';const LOAN_DAYS=14,MAX_LOANS=3;
 let ME={name:'R. Lopez',email:'librarian@sinag.edu.ph',role:'Librarian'};
 let clock=10*60+2;
@@ -69,7 +68,7 @@ const D={
   {id:'BK-10755',title:'Principles of Marketing',author:'Philip Kotler',isbn:'978-0135766699',cat:'Business',pub:'Pearson',year:2020,shelf:'E-07',total:6,avail:6,color:'#6E3B2E'},
   {id:'BK-10790',title:'Computer Networks',author:'A. S. Tanenbaum',isbn:'978-0132126953',cat:'Information Technology',pub:'Pearson',year:2010,shelf:'C-08',total:3,avail:3,color:'#3B4A2E'},
   {id:'BK-10812',title:'Financial Accounting',author:'J. Weygandt',isbn:'978-1119594604',cat:'Business',pub:'Wiley',year:2019,shelf:'E-02',total:4,avail:4,color:'#5A4A2A'},
-  // Added from Open Library (catalog data CC0; covers saved in assets/covers)
+
   {id:"BK-10830",title:"The Pragmatic Programmer",author:"Andrew Hunt",isbn:"978-0132119177",cat:"Software Engineering",pub:"PEARSON INDIA",year:1999,shelf:"A-20",total:2,avail:2,color:"#183451"},
   {id:"BK-10833",title:"Code Complete",author:"Steve McConnell",isbn:"978-0735691254",cat:"Software Engineering",pub:"Microsoft GmbH",year:1993,shelf:"A-21",total:3,avail:3,color:"#6B2F36"},
   {id:"BK-10836",title:"Design Patterns",author:"Erich Gamma",isbn:"978-0201485370",cat:"Software Engineering",pub:"AW",year:1995,shelf:"A-22",total:4,avail:4,color:"#2E3B33"},
@@ -139,14 +138,13 @@ const D={
  sisSeen:{'202614067':'16 Nov 2026, 09:40','202614148':'16 Nov 2026, 08:58'},
  seq:{tx:458,ob:40,rt:212}
 };
-// Book covers and photos are saved in the project (assets/) so the site works offline.
+
 const COVERS={'BK-10234':'assets/covers/BK-10234.jpg','BK-10421':'assets/covers/BK-10421.jpg','BK-10567':'assets/covers/BK-10567.jpg','BK-10678':'assets/covers/BK-10678.jpg','BK-10712':'assets/covers/BK-10712.jpg','BK-10755':'assets/covers/BK-10755.jpg','BK-10790':'assets/covers/BK-10790.jpg'};
 D.books.forEach(b=>{if(/^BK-10(8[3-9]\d|9\d\d)$/.test(b.id))COVERS[b.id]='assets/covers/'+b.id+'.jpg'});
 D.books.forEach(b=>{if(COVERS[b.id])b.cover=COVERS[b.id]});
 
-// ================= Library rules (unchanged business logic) =================
 const st=id=>D.students[id];
-// Same order as the SIS Student records list (numeric-looking keys would otherwise sort by number).
+
 const SID_ORDER=['202614016','202614996','202614148','202614067','202614138'];
 const sids=()=>{const k=Object.keys(D.students);return SID_ORDER.filter(id=>D.students[id]).concat(k.filter(id=>!SID_ORDER.includes(id)))};
 const bk=id=>D.books.find(b=>b.id===id);
@@ -196,7 +194,6 @@ function actionItems(){
  return a.sort((x,y)=>x.p-y.p);
 }
 
-// ================= State =================
 const blankCo=()=>({q:'',phase:'idle',sid:null,matches:[],picks:[],bq:'',outage:false,fail:false,saving:false,result:null,err:''});
 const blankCi=()=>({q:'',phase:'idle',tx:null,matches:[],cond:null,notes:'',err:'',saving:false,result:null});
 const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,demo:false,collapsed:false,navOpen:false,menu:null,desk:{tab:'borrow'},gq:'',gqOpen:false,
@@ -215,7 +212,6 @@ const VIEWS=['dashboard','attention','borrowing','returning','loans','books','st
 function go(v){if(!VIEWS.includes(v))v='dashboard';S.view=v;S.pop=null;S.navOpen=false;S.menu=null;S.gqOpen=false;if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}render();window.scrollTo(0,0)}
 function toast(k,title,msg){S.toast={k,title,msg};clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render()},4500)}
 
-// ================= Shared components =================
 const ST={Available:'g',Returned:'g',Resolved:'g',Cleared:'g',Eligible:'g',Enrolled:'g','Up to date':'g',Good:'g','On shelf':'g',
  Borrowed:'b','On loan':'b',Borrowing:'b',
  Overdue:'r','Not Cleared':'r','Not eligible':'r',Missing:'r','Missing Book':'r','Overdue Book':'r','Not Enrolled':'r',Failed:'r',
@@ -247,8 +243,6 @@ const two=(a,b)=>`<b>${a}</b><span class="sub">${b}</span>`;
 function modalWrap(title,sub,body,foot,wide){return `<div class="scrim" data-a="scrim"><div class="modal${wide?' wide':''}" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="modal-h"><div><h2 id="mt">${title}</h2>${sub?`<p>${sub}</p>`:''}</div><button class="iconbtn" data-a="close" aria-label="Close dialog">${ic('x',18)}</button></div><div class="modal-b">${body}</div>${foot?`<div class="modal-f">${foot}</div>`:''}</div></div>`}
 function confirmModal(title,body,ok,act,tone,cancelAct,cancelLabel){return `<div class="scrim" data-a="scrim"><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="mt" aria-describedby="md" style="width:min(460px,100%)"><div class="modal-h"><div><h2 id="mt">${title}</h2></div></div><div class="modal-b" id="md">${body}</div><div class="modal-f"><button class="btn" data-a="${cancelAct||'close'}">${cancelLabel||'Cancel'}</button><button class="btn ${tone==='r'?'btn-danger':tone==='a'?'btn-warn':'btn-pri'}" data-a="${act}">${ok}</button></div></div></div>`}
 
-// ================= Global layout =================
-// Top navigation (design D2). Groups open a small menu.
 const TNAV=[
  ['dashboard','Home'],
  ['Circulation',[['borrowing','Borrowing','out'],['returning','Returning','in'],['loans','Current loans','loans'],['attention','Action required','flag']]],
@@ -293,7 +287,6 @@ function popover(){
  return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi" role="menuitem" data-a="go" data-v="settings">${ic('gear',16)}Settings</button><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
 }
 
-// ================= Sign-in =================
 function loginView(){
  const L=S.login;let f;
  if(S.booting)f='<div class="empty"><span class="spin" style="border-color:#C9D3DE;border-top-color:var(--blue)"></span><b>Loading…</b></div>';
@@ -302,5 +295,3 @@ function loginView(){
  else f=`<form data-a="login" novalidate><div><h2>Staff sign in</h2><p class="muted" style="margin:4px 0 0">Use your library staff account.</p></div>${L.err?note('r','Sign-in failed',L.err):''}${field('le','Email',`<input class="inp" id="le" type="email" autocomplete="username" value="${esc(L.email)}">`)}${field('lp','Password',`<div class="pw"><input class="inp${L.err?' bad':''}" id="lp" type="${L.show?'text':'password'}" autocomplete="current-password" value="${esc(L.pw)}"><button type="button" data-a="pwshow" aria-pressed="${L.show}">${L.show?'Hide':'Show'}</button></div>`)}<div class="row between"><span></span></div><button class="btn btn-pri btn-block" type="submit"${L.busy?' disabled':''}>${L.busy?'<span class="spin" aria-hidden="true"></span> Signing in…':'Sign in'}</button></form>`;
  return `<div class="login login-c"><section class="fm"><div class="lbrand"><img src="${SEAL}" alt="Sinag University seal"><b>Sinag University Library</b><small>Library Management System</small></div>${f}<small class="lnote">Student records are provided by the Student Information System.</small></section></div>`;
 }
-
-

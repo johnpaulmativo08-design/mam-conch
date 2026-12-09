@@ -1,6 +1,4 @@
-
 begin;
-
 
 create table public.staff (
   user_id    uuid primary key references auth.users(id) on delete cascade,
@@ -8,7 +6,6 @@ create table public.staff (
   role       text not null default 'librarian' check (role in ('librarian', 'admin')),
   created_at timestamptz not null default now()
 );
-
 
 create table public.borrowers (
   student_id        text primary key check (student_id ~ '^\d{9}$'),
@@ -18,7 +15,6 @@ create table public.borrowers (
   enrollment_status text not null check (enrollment_status in ('Enrolled', 'Not Enrolled')),
   synced_at         timestamptz not null default now()
 );
-
 
 create table public.books (
   id          text primary key check (id ~ '^BK-\d{5}$'),
@@ -30,11 +26,10 @@ create table public.books (
   pub_year    int check (pub_year between 1400 and 2100),
   shelf       text not null,
   description text,
-  archived_at timestamptz,             
+  archived_at timestamptz,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
-
 
 create table public.copies (
   id        bigint generated always as identity primary key,
@@ -44,7 +39,6 @@ create table public.copies (
             check (status in ('on_shelf', 'on_loan', 'repair', 'missing', 'withdrawn')),
   unique (book_id, copy_code)
 );
-
 
 create table public.loans (
   tx               text primary key check (tx ~ '^TX-\d{4}-\d{4}$'),
@@ -65,7 +59,6 @@ create table public.loans (
 create unique index loans_one_open_per_copy on public.loans (copy_id) where returned_on is null;
 create index loans_student on public.loans (student_id);
 
-
 create table public.obligations (
   id              text primary key check (id ~ '^OB-\d{4}$'),
   student_id      text not null references public.borrowers(student_id),
@@ -81,7 +74,6 @@ create table public.obligations (
 );
 create index obligations_student on public.obligations (student_id);
 
-
 create table public.clearance_sends (
   id         bigint generated always as identity primary key,
   student_id text not null references public.borrowers(student_id),
@@ -94,14 +86,12 @@ create table public.clearance_sends (
 );
 create index clearance_sends_student on public.clearance_sends (student_id, sent_at desc);
 
-
 create view public.current_loans with (security_invoker = true) as
 select l.tx, l.student_id, c.book_id, c.copy_code, l.borrowed_on, l.due_on,
        greatest(0, current_date - l.due_on) as days_overdue
 from public.loans l
 join public.copies c on c.id = l.copy_id
 where l.returned_on is null;
-
 
 create view public.book_availability with (security_invoker = true) as
 select b.id as book_id,
@@ -112,7 +102,6 @@ select b.id as book_id,
 from public.books b
 left join public.copies c on c.book_id = b.id
 group by b.id;
-
 
 create view public.sis_clearance with (security_invoker = true) as
 select br.student_id,
@@ -125,10 +114,8 @@ left join lateral (
   order by sent_at desc limit 1
 ) s on true;
 
-
 create schema if not exists private;
 grant usage on schema private to authenticated;
-
 
 create or replace function private.is_staff()
 returns boolean language sql stable security definer set search_path = '' as $$
@@ -137,17 +124,14 @@ $$;
 revoke all on function private.is_staff() from public;
 grant execute on function private.is_staff() to authenticated;
 
-
 revoke all on public.staff, public.borrowers, public.books, public.copies, public.loans,
               public.obligations, public.clearance_sends from anon, authenticated;
 revoke all on public.current_loans, public.book_availability, public.sis_clearance from anon, authenticated;
-
 
 alter table public.staff enable row level security;
 grant select on public.staff to authenticated;
 create policy "own staff row" on public.staff for select to authenticated
   using (user_id = (select auth.uid()));
-
 
 do $$
 declare t text;
@@ -166,8 +150,6 @@ revoke update on public.clearance_sends from authenticated;
 grant select on public.current_loans, public.book_availability, public.sis_clearance to authenticated;
 grant usage on all sequences in schema public to authenticated;
 
-
-
 insert into public.borrowers (student_id, full_name, course, year_level, enrollment_status) values
   ('202614016', 'Jasmine Eliza Labitag Ramirez',  'Bachelor of Science in Information Technology', 'Fourth Year', 'Not Enrolled'),
   ('202614996', 'John Paul Narag Mativo',         'Bachelor of Science in Computer Science',       'Fourth Year', 'Enrolled'),
@@ -184,7 +166,7 @@ insert into public.books (id, title, author, isbn, subject, publisher, pub_year,
   ('BK-10755', 'Principles of Marketing',    'Philip Kotler',       '978-0135766699', 'Business',               'Pearson',       2020, 'E-07'),
   ('BK-10790', 'Computer Networks',          'A. S. Tanenbaum',     '978-0132126953', 'Information Technology', 'Pearson',       2010, 'C-08'),
   ('BK-10812', 'Financial Accounting',       'J. Weygandt',         '978-1119594604', 'Business',               'Wiley',         2019, 'E-02'),
-  -- added from Open Library
+
   ('BK-10830', 'The Pragmatic Programmer', 'Andrew Hunt', '978-0132119177', 'Software Engineering', 'PEARSON INDIA', 1999, 'A-20'),
   ('BK-10833', 'Code Complete', 'Steve McConnell', '978-0735691254', 'Software Engineering', 'Microsoft GmbH', 1993, 'A-21'),
   ('BK-10836', 'Design Patterns', 'Erich Gamma', '978-0201485370', 'Software Engineering', 'AW', 1995, 'A-22'),
@@ -228,7 +210,6 @@ insert into public.books (id, title, author, isbn, subject, publisher, pub_year,
   ('BK-10950', 'Salt, Fat, Acid, Heat', 'Samin Nosrat', '978-1782112303', 'Hospitality Management', 'Canongate Books', 2017, 'G-25'),
   ('BK-10953', 'Tourism: Principles, Practices, Philosophies', 'Charles R. Goeldner', '978-0470440605', 'Hospitality Management', 'Wiley & Sons, Incorporated, John', 2003, 'G-26');
 
-
 insert into public.copies (book_id, copy_code)
 select v.book_id, 'C-' || lpad(n::text, 2, '0')
 from (values ('BK-10234', 5), ('BK-10421', 6), ('BK-10567', 3), ('BK-10678', 2),
@@ -257,7 +238,6 @@ insert into public.obligations (id, student_id, book_id, loan_tx, type, status, 
   ('OB-0035', '202614148', 'BK-10678', null,           'Missing Book',    'Resolved', '2026-10-12', 'Replacement copy received on 15 Nov 2026.', '2026-11-15'),
   ('OB-0036', '202614148', 'BK-10790', null,           'Damaged Book',    'Resolved', '2026-11-05', 'Repair cost settled on 15 Nov 2026.', '2026-11-15'),
   ('OB-0022', '202614067', 'BK-10712', null,           'Damaged Book',    'Resolved', '2026-10-20', 'Settled on 5 Nov 2026.', '2026-11-05');
-
 
 insert into public.clearance_sends (student_id, decision, reasons, result, http_code, sent_at) values
   ('202614067', 'Cleared', '{}', 'sent', 200, '2026-11-16 09:42:00+08');

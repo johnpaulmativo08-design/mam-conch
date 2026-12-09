@@ -1,9 +1,3 @@
-// ================= Real database (Supabase) =================
-// Used only when config.js has a Project URL and publishable key. Without them the
-// page runs as the demo with sample records. All changes go through the database
-// functions in database/02-rules.sql, which enforce the library rules; this file
-// loads the records into the same shape the screens already use and reloads after
-// every change.
 const sb=CLOUD?window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey):null;
 const PAL=['#183451','#6B2F36','#2E3B33','#4B3F63','#264653','#6E3B2E','#3B4A2E','#5A4A2A','#527A9B','#5B3F2E'];
 const dateD=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
@@ -25,7 +19,7 @@ async function loadAll(){
  const [br,bks,cps,lns,obs,snd]=res.map(r=>r.data||[]);
  const today=new Date();today.setHours(0,0,0,0);
  TODAY=dateD(today);DUE=dateD(new Date(today.getTime()+LOAN_DAYS*864e5));
- // reports: default period ends today (the sample data's 16 Nov end only fits demo mode)
+
  if(S.rep.to==='2026-11-16')S.rep.to=ymd(TODAY);
  D.students={};D.sisSeen={};
  br.forEach(b=>{D.students[b.student_id]={name:b.full_name,course:b.course,short:shortCourse(b.course),year:yearSort(b.year_level),yl:b.year_level,status:b.enrollment_status};D.sisSeen[b.student_id]=tsD(b.synced_at)});
@@ -41,7 +35,6 @@ async function loadAll(){
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw new Error(error.message);return data}
 async function refresh(){try{await loadAll()}catch(e){toast('r','Could not reload records',esc(e.message))}render()}
 
-// ---------- staff sign-in ----------
 async function afterAuth(user){
  const {data,error}=await sb.from('staff').select('full_name,role').eq('user_id',user.id).maybeSingle();
  if(error)throw new Error(error.message);
@@ -66,7 +59,6 @@ function bootCloud(){
  document.addEventListener('visibilitychange',()=>{if(S.authed&&document.visibilityState==='visible'&&!S.modal)refresh()});
 }
 
-// ---------- changes, all through the database rules ----------
 async function cloudBorrow(){
  const C=S.co;
  try{await sisSaveBorrower(C.sid);const r=await rpc('borrow_books',{p_student_id:C.sid,p_book_ids:C.picks});await loadAll();C.result={ok:true,items:r.map(x=>({tx:x.tx,book:x.book_id,copy:x.copy_code})),time:stamp()};toast('','Borrowing recorded',plural(r.length,'book')+' issued to '+esc(st(C.sid).name)+', due '+DUE+'.')}

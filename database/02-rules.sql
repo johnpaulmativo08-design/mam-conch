@@ -1,6 +1,4 @@
-
 begin;
-
 
 create sequence public.tx_seq   start 459;
 create sequence public.ob_seq   start 41;
@@ -14,8 +12,6 @@ begin
   end if;
 end $$;
 revoke all on function private.require_staff() from public;
-
-
 
 create or replace function public.library_clearance(p_student_id text)
 returns jsonb language plpgsql stable security definer set search_path = '' as $$
@@ -96,7 +92,6 @@ begin
   return v_out;
 end $$;
 
-
 create or replace function public.return_loan(p_tx text, p_condition text, p_notes text default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare
@@ -150,8 +145,6 @@ begin
     'resolved', to_jsonb(v_resolved), 'new_obligation', v_new);
 end $$;
 
-
-
 create or replace function public.resolve_obligation(p_id text)
 returns void language plpgsql security definer set search_path = '' as $$
 declare v_ob public.obligations;
@@ -160,9 +153,9 @@ begin
   select * into v_ob from public.obligations where id = p_id for update;
   if not found then raise exception 'Obligation % was not found.', p_id; end if;
   if v_ob.status <> 'Pending' then raise exception 'Obligation % is already resolved.', p_id; end if;
- 
+
   if v_ob.loan_tx is not null and exists (select 1 from public.loans where tx = v_ob.loan_tx and returned_on is null) then
-    perform public.return_loan(v_ob.loan_tx, 'good');   -- also resolves this obligation
+    perform public.return_loan(v_ob.loan_tx, 'good');
   else
     update public.obligations
        set status = 'Resolved', resolved_on = current_date, resolved_by = (select auth.uid()),
@@ -170,7 +163,6 @@ begin
      where id = p_id;
   end if;
 end $$;
-
 
 create or replace function public.save_book(
   p_id text, p_title text, p_author text, p_isbn text, p_subject text,
@@ -206,7 +198,6 @@ begin
     if not found then raise exception 'Book % was not found.', v_id; end if;
   end if;
 
-  -- Match the number of copies in use (withdrawn copies do not count).
   select count(*) filter (where status <> 'withdrawn'), count(*) filter (where status = 'on_shelf')
     into v_have, v_shelf from public.copies where book_id = v_id;
   if p_total > v_have then
@@ -240,8 +231,6 @@ begin
   if not found then raise exception 'Book % was not found.', p_id; end if;
 end $$;
 
--- ---------- SIS ----------
-
 create or replace function public.record_clearance_send(p_student_id text, p_result text, p_http_code int)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v_c jsonb; v_at timestamptz;
@@ -267,8 +256,6 @@ begin
      set full_name = excluded.full_name, course = excluded.course, year_level = excluded.year_level,
          enrollment_status = excluded.enrollment_status, synced_at = now();
 end $$;
-
-
 
 revoke insert, update on public.borrowers, public.books, public.copies, public.loans,
                          public.obligations, public.clearance_sends from authenticated;

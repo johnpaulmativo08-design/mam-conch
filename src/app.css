@@ -1,11 +1,8 @@
-/* Fonts saved in assets/fonts so the site works offline (Inter and Source Serif 4, SIL Open Font License). */
 @font-face{font-family:'Inter';font-style:normal;font-weight:200 900;font-display:swap;src:url('assets/fonts/Inter-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Inter';font-style:normal;font-weight:200 900;font-display:swap;src:url('assets/fonts/Inter-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:swap;src:url('assets/fonts/SourceSerif4-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Source Serif 4';font-style:normal;font-weight:200 900;font-display:swap;src:url('assets/fonts/SourceSerif4-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-/* Sinag University Library — design system v3
-   Navy identity, blue for action, champagne gold as a sparing accent, white working surfaces.
-   Semantic colours are kept separate from the brand palette. Single light theme by design. */
+
 :root{
   --navy:#183451;--navy-2:#1f4166;--blue:#3975B9;--blue-h:#2f64a1;--steel:#527A9B;--soft:#E9EFF6;--gold:#D6B779;
   --bg:#F5F7FA;--surface:#FFFFFF;--text:#202B38;--muted:#687789;--border:#DCE3EB;--line:#E8EDF2;--head:#F7F9FB;--hover:#F4F8FC;
@@ -31,7 +28,6 @@ a{color:var(--blue)}
 .mono{font-family:var(--mono);font-size:12.5px}
 .num,.tnum{font-variant-numeric:tabular-nums}
 
-/* ---------- Layout ---------- */
 .app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
 .app.collapsed{grid-template-columns:var(--side-c) minmax(0,1fr)}
 .side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:var(--navy);color:#D5DFEA;overflow:hidden;z-index:30}
@@ -102,7 +98,6 @@ a{color:var(--blue)}
 @media (max-width:900px){.strip{padding:5px 12px}.strip-r{display:none}.sispill .t{display:none}.sispill{padding:0 8px}}
 @media (max-width:640px){.wkl span:nth-child(odd){visibility:hidden}}
 
-/* ---------- Global search ---------- */
 .gs{position:relative;flex:1;max-width:540px}
 .gs .field-ic{position:relative}
 .gs svg.lead{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
@@ -117,7 +112,6 @@ a{color:var(--blue)}
 .sres button small{display:block;color:var(--muted);font-size:12px}
 .sres .none{padding:12px 14px;color:var(--muted)}
 
-/* ---------- Page header ---------- */
 .phead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px solid var(--border)}
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
 .crumbs li+li::before{content:"/";margin-right:6px;color:#B5C0CC}
@@ -129,7 +123,6 @@ h1{margin:0;font-family:var(--serif);font-weight:600;font-size:26px;line-height:
 h2{margin:0;font-size:15px;font-weight:600;color:var(--text)}
 h3{margin:0;font-size:13.5px;font-weight:600}
 
-/* ---------- Panels ---------- */
 .panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--rad-l);box-shadow:var(--shadow);min-width:0}
 .panel-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line)}
 .panel-h p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
@@ -143,7 +136,6 @@ h3{margin:0;font-size:13.5px;font-weight:600}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .between{justify-content:space-between}
 
-/* ---------- Buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:var(--ctl);padding:0 14px;border:1px solid var(--border);border-radius:var(--rad);background:#fff;color:var(--text);font-size:13.5px;font-weight:600;white-space:nowrap;text-decoration:none;transition:background-color .12s,border-color .12s,box-shadow .12s,transform .06s}
 .btn:hover{background:var(--hover);border-color:#C5D0DC}
 .btn:active{transform:translateY(1px)}
@@ -165,7 +157,6 @@ h3{margin:0;font-size:13.5px;font-weight:600}
 .spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;animation:rot .7s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
 
-/* ---------- Forms ---------- */
 .field{display:flex;flex-direction:column;gap:5px;min-width:0}
 .field label,.lbl-t{font-size:13px;font-weight:600;color:var(--text)}
 .field .req{color:var(--r)}
@@ -196,14 +187,12 @@ fieldset+fieldset{margin-top:18px;padding-top:16px;border-top:1px solid var(--li
 .switch[aria-checked="true"]{background:var(--blue)}
 .switch[aria-checked="true"]::after{left:18px}
 
-/* ---------- Tabs ---------- */
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);overflow-x:auto}
 .tabs button{height:40px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--muted);font-weight:600;font-size:13.5px;white-space:nowrap;margin-bottom:-1px}
 .tabs button:hover{color:var(--text)}
 .tabs button[aria-selected="true"]{color:var(--blue);border-bottom-color:var(--blue)}
 .panel>.tabs{padding:0 12px}
 
-/* ---------- Status badges ---------- */
 .st{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border:1px solid;border-radius:var(--rad-s);font-size:12px;font-weight:600;white-space:nowrap;line-height:1}
 .st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
 .st-g{color:var(--g);background:var(--g-bg);border-color:var(--g-bd)}
@@ -213,7 +202,6 @@ fieldset+fieldset{margin-top:18px;padding-top:16px;border-top:1px solid var(--li
 .st-n{color:var(--n);background:var(--n-bg);border-color:var(--n-bd)}
 .st.lg{height:28px;padding:0 10px;font-size:13px}
 
-/* ---------- Tables ---------- */
 .tbl-wrap{overflow-x:auto}
 .tbl{width:100%;border-collapse:collapse;font-size:13.5px}
 .tbl th{position:sticky;top:0;background:var(--head);color:var(--muted);font-size:12px;font-weight:600;text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
@@ -242,7 +230,6 @@ th[aria-sort="ascending"] .si,th[aria-sort="descending"] .si{opacity:1;color:var
 .mini-bar.lo i{background:var(--a)}
 .mini-bar.zero i{background:var(--r)}
 
-/* ---------- Metrics strip ---------- */
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--surface);border:1px solid var(--border);border-radius:var(--rad-l);box-shadow:var(--shadow);overflow:hidden}
 .m{display:flex;flex-direction:column;gap:2px;padding:12px 16px;border:0;border-left:1px solid var(--line);background:none;text-align:left;color:inherit;min-width:0}
 .m:first-child{border-left:0}
@@ -253,7 +240,6 @@ button.m:hover{background:var(--hover)}
 .m.r b{color:var(--r)}
 .m.a b{color:var(--a)}
 
-/* ---------- Notes, lists, definition lists ---------- */
 .note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid;border-left-width:3px;border-radius:var(--rad);font-size:13.5px}
 .note svg{flex:none;margin-top:1px}
 .note b{display:block;font-weight:600}
@@ -316,7 +302,6 @@ button.m:hover{background:var(--hover)}
 #app:not(.demo-on) .page .sim{display:none}
 pre.code{margin:0;padding:12px;border:1px solid var(--border);border-radius:var(--rad);background:#F7F9FB;font:12px/1.55 var(--mono);white-space:pre-wrap;overflow-x:auto}
 
-/* ---------- Circulation workspaces ---------- */
 .steps{display:flex;align-items:center;gap:0;list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--rad-l);overflow:hidden}
 .steps li{flex:1;display:flex;align-items:center;gap:8px;padding:10px 14px;border-left:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:500;min-width:0}
 .steps li:first-child{border-left:0}
@@ -381,7 +366,6 @@ pre.code{margin:0;padding:12px;border:1px solid var(--border);border-radius:var(
 ol.next{margin:6px 0 0;padding-left:20px}
 ol.next li{margin:4px 0}
 
-/* ---------- Overlays ---------- */
 .scrim{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(16,24,40,.45);animation:fade .12s ease-out}
 .modal{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:var(--rad-l);box-shadow:var(--shadow-pop);animation:pop .14s ease-out}
 .modal.wide{width:min(760px,100%)}
@@ -409,7 +393,6 @@ ol.next li{margin:4px 0}
 .app.collapsed .side [data-tip]:hover::after{left:calc(100% + 8px);top:50%;transform:translateY(-50%)}
 .drawer-scrim{display:none}
 
-/* ---------- Tour ---------- */
 .tour-hi{outline:2px solid var(--gold)!important;outline-offset:3px;border-radius:var(--rad)}
 .tourcard{position:fixed;left:50%;bottom:24px;z-index:70;transform:translateX(-50%);width:min(440px,calc(100vw - 32px));padding:16px 18px;background:#fff;border:1px solid var(--border);border-top:3px solid var(--gold);border-radius:var(--rad-l);box-shadow:var(--shadow-pop);animation:slide .18s ease-out}
 .tourcard .prog{display:flex;gap:4px;margin-bottom:10px}
@@ -419,7 +402,6 @@ ol.next li{margin:4px 0}
 .tourcard h2{font-family:var(--serif);font-size:18px;color:var(--navy)}
 .tourcard p{margin:6px 0 14px;color:var(--muted)}
 
-/* ---------- Help ---------- */
 .howto{border-top:1px solid var(--line)}
 .howto:first-child{border-top:0}
 .howto summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;cursor:pointer;font-weight:600;list-style:none}
@@ -432,7 +414,6 @@ ol.next li{margin:4px 0}
 ul.plain{margin:0;padding-left:18px}
 ul.plain li{margin:5px 0}
 
-/* ---------- Sign-in ---------- */
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff}
 .login .id{display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:40px 48px;background:var(--navy);color:#C9D6E3}
 .login .id .crest{display:flex;align-items:center;gap:14px;color:#fff}
@@ -452,12 +433,10 @@ ul.plain li{margin:5px 0}
 .pw .inp{padding-right:64px}
 .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);height:26px;padding:0 8px;border:0;border-radius:4px;background:none;color:var(--blue);font-size:12.5px;font-weight:600}
 
-/* ---------- SIS demo ---------- */
 .sisapp .side{background:#2B3F57}
 .sisapp .nav.on{background:#4E6E8C}
 .sis-strip{padding:8px 24px;background:#FFF8E8;border-bottom:1px solid #F2E2BC;color:#7A5A1F;font-size:12.5px}
 
-/* ---------- Responsive ---------- */
 @media (max-width:1280px){
   .ws{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
   .ws>.summary{grid-column:1/-1}
@@ -526,10 +505,6 @@ ul.plain li{margin:5px 0}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
 
-/* =====================================================================
-   Design D2 — top navigation, photo banner, circulation bar, real covers.
-   Photos and covers are local files in assets/ so the site works offline.
-   ===================================================================== */
 .shell{min-height:100vh;display:flex;flex-direction:column}
 .tb{position:sticky;top:0;z-index:40;height:64px;display:flex;align-items:center;gap:10px;padding:0 28px;background:var(--navy);color:#fff;border-bottom:1px solid rgba(214,183,121,.45)}
 .tb .sp{flex:1}
@@ -569,7 +544,6 @@ ul.plain li{margin:5px 0}
 .tb .pop .muted{color:var(--muted)}
 .mnav{display:none}
 
-/* Home */
 .page.home{max-width:none;padding:0;gap:0}
 .home .foot{margin:0 32px;padding-bottom:28px}
 .hero{position:relative;background:#14283F url('assets/photos/shelves.jpg') center 42%/cover}
@@ -691,7 +665,6 @@ ul.plain li{margin:5px 0}
 }
 @media (prefers-reduced-motion:reduce){.bk img,.bk .spine{transition:none}.bk:hover img,.bk:hover .spine{transform:none}}
 
-/* Borrowing: student number suggestions (after 6 digits) */
 .sugg{list-style:none;margin:10px 0 0;padding:4px;border:1px solid var(--border);border-radius:var(--rad-l);background:#fff;box-shadow:var(--shadow);animation:pop .12s ease-out}
 .sugg button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border:0;border-radius:var(--rad);background:none;text-align:left;color:inherit}
 .sugg button:hover,.sugg button:focus-visible{background:var(--hover);outline:0}
@@ -702,7 +675,6 @@ ul.plain li{margin:5px 0}
 .sugg mark{background:var(--soft);color:var(--navy);font-weight:700;border-radius:2px}
 .sugg-none{margin:10px 0 0;color:var(--muted);font-size:12.5px}
 
-/* Sign-in: one centred column */
 .login.login-c{display:block;min-height:100vh;background:var(--bg)}
 .login-c .fm{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px 16px}
 .lbrand{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
@@ -711,6 +683,5 @@ ul.plain li{margin:5px 0}
 .lbrand small{color:var(--muted);font-size:13px}
 .lnote{color:var(--muted);font-size:12px;text-align:center}
 
-/* Borrowing: full student list when the finder is empty */
 .sugg-h{margin:14px 0 0;font-size:12.5px}
 .sugg-all{margin-top:6px;box-shadow:none;animation:none}

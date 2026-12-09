@@ -1,4 +1,3 @@
-// ================= Catalog =================
 function catalog(){
  const F=S.cat;if(F.detail)return bookRecord(bk(F.detail));
  const q=F.q.trim().toLowerCase(),cats=['All',...new Set(D.books.map(b=>b.cat))];
@@ -29,7 +28,6 @@ function bookModal(id){
   `<button class="btn" data-a="bookcancel">Cancel</button><button class="btn btn-pri" data-a="booksave" data-v="${id||''}">${b?'Save changes':'Add to catalog'}</button>`,1);
 }
 
-// ================= Students & borrowers =================
 function students(){
  const F=S.stu;if(F.profile)return profile(F.profile);
  const q=F.q.trim().toLowerCase(),courses=['All',...new Set(Object.values(D.students).map(s=>s.short))];
@@ -63,7 +61,6 @@ function profile(sid){
  `</div></div>`;
 }
 
-// ================= Library clearance =================
 function clearanceView(){
  const F=S.cl,q=F.q.trim().toLowerCase(),ids=sids().filter(id=>{const c=clearance(id);return (!q||(id+' '+st(id).name).toLowerCase().includes(q))&&(F.dec==='All'||c.decision===F.dec)&&(F.sync==='All'||syncState(id)===F.sync)});
  const cnt=k=>sids().filter(id=>syncState(id)===k).length;
@@ -73,7 +70,6 @@ function clearanceView(){
  table('clr',[{label:'Student',sort:1},{label:'Library decision',sort:1},{label:'Outstanding'},{label:'SIS shows',sort:1},{label:'Last sent',sort:1},{label:'SIS status',sort:1},{label:''}],ids.map(id=>{const c=clearance(id),sy=syncState(id),x=S.send[id]||'idle';return {a:'stuopen',v:id,k:sy==='Out of date'?'b':'',sv:[st(id).name,c.decision,0,sisStatus(id),D.sent[id]?d2n(D.sent[id].time.split(',')[0])+D.sent[id].time:'',sy],cells:[two(esc(st(id).name),id),badge(c.decision),c.items.length?esc([...new Set(c.items.map(i=>i.kind.replace(' Book','')))].join(', ')):'<span class="muted">None</span>',badge(sisStatus(id)),D.sent[id]?D.sent[id].time:'<span class="muted">Never</span>',x==='busy'?'<span class="muted">Sending…</span>':x==='fail'||x==='unauth'?badge('Failed',x==='fail'?'Send failed':'Rejected (401)'):badge(sy),sy==='Up to date'?`<button class="btn btn-sm" data-a="stuopen" data-v="${id}">View</button>`:`<button class="btn btn-sm btn-pri" data-a="clsend" data-v="${id}"${x==='busy'?' disabled':''}>${x==='fail'||x==='unauth'?'Retry':'Send to SIS'}</button>`]}}),{caption:'Library clearance'}),{flush:1});
 }
 
-// ================= Obligations =================
 function obligations(){
  const F=S.ob,q=F.q.trim().toLowerCase(),list=D.obl.filter(o=>(F.st==='All'||o.status===F.st)&&(F.type==='All'||o.type===F.type)&&(!q||(o.id+' '+o.sid+' '+st(o.sid).name+' '+bk(o.book).title).toLowerCase().includes(q)));
  return phead([['Dashboard','dashboard'],'Students','Obligations'],'Obligations','Items students must settle. Pending obligations block borrowing (missing, damaged, overdue) and library clearance.')+
@@ -84,7 +80,6 @@ function obModal(id){const o=D.obl.find(x=>x.id===id),s=st(o.sid),b=bk(o.book);
  return modalWrap('Obligation '+o.id,o.type,`<div class="row">${badge(o.type)}${badge(o.status)}</div><dl class="dl"><dt>Student</dt><dd>${esc(s.name)} · ${o.sid}</dd><dt>Book</dt><dd>${esc(b.title)} · ${b.id}</dd><dt>Date</dt><dd>${o.due}</dd><dt>Linked loan</dt><dd>${o.loan||'—'}</dd><dt>Required action</dt><dd style="font-weight:400">${esc(o.action)}</dd></dl>${o.status==='Pending'&&o.loan?note('b','Resolving this checks the book in','It records the book as returned in good condition and closes '+o.loan+'.'):''}`,
  `<button class="btn" data-a="stuopen" data-v="${o.sid}">Student record</button>${o.status==='Pending'?`<button class="btn btn-pri" data-a="obresolveask" data-v="${o.id}">Mark resolved</button>`:'<button class="btn btn-pri" data-a="close">Close</button>'}`)}
 
-// ================= Reports =================
 function reports(){
  const P=S.rep,from=Date.parse(P.from),to=Date.parse(P.to)+864e5-1,inP=d=>{const n=d2n(d);return n>=from&&n<=to};
  let sumr,cols,rows,note2='Current status. The reporting period does not apply.',period=false;
@@ -99,7 +94,6 @@ function reports(){
  panel(P.type+' report',table('rep-'+P.type,cols,rows,{caption:P.type+' report',empty:emptyBox('No records in this period','Widen the period to see more transactions.')}),{flush:1,sub:note2});
 }
 
-// ================= SIS connection, settings =================
 function sisConnPanel(){
  const f=SIS.f,t='Live connection';
  if(!SIS_ON)return panel(t,note('n','Not set up','Add the SIS address and publishable key (sisUrl, sisKey) to config.js.'));
@@ -122,5 +116,3 @@ function settings(){
  panel('SIS connection',`<dl class="dl"><dt>Status</dt><dd>${sisLive()?badge('Returned','Connected'):badge('Failed','Not connected')}</dd><dt>Address</dt><dd class="mono">${esc(SISC.sisUrl||'Not set')}</dd><dt>Clearance updates</dt><dd class="mono">library_clearances</dd></dl>`,{foot:`<button class="btn" data-a="go" data-v="integration">Open SIS connection</button>`})+
  panel('System',`<dl class="dl"><dt>Version</dt><dd>Prototype 3.0</dd><dt>Records</dt><dd>${CLOUD?'Live database (Supabase)':'Sample data'}</dd><dt>Date</dt><dd>${TODAY}</dd><dt>Owner</dt><dd>Group A · Library</dd></dl>`)+`</div></div>`;
 }
-
-// ================= SIS demo (Group B stand-in) =================

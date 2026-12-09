@@ -1,4 +1,3 @@
-// ================= Render =================
 const app=document.getElementById('app');
 const VIEW={dashboard,attention,borrowing:checkout,returning:checkin,loans:loansView,books:catalog,students,clearance:clearanceView,obligations,history:historyView,reports,integration,settings};
 function render(){
@@ -15,7 +14,6 @@ const val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
 const focusId=id=>setTimeout(()=>{const e=document.getElementById(id);if(e)e.focus()},0);
 function setPath(p,v){const k=p.split('.');if(k.length===1)S[k[0]]=v;else S[k[0]][k[1]]=v}
 
-// ================= Circulation logic =================
 function coFind(q){
  const C=S.co;q=(q!=null?q:val('co-q')).trim();C.q=q;C.err='';C.matches=[];
  if(!q){C.phase='nf';render();focusId('co-q');return}
@@ -61,7 +59,6 @@ function ciSave(){
 function returnLoan(l){D.loans=D.loans.filter(x=>x!==l);bk(l.book).avail++;D.history.unshift({tx:l.tx,sid:l.sid,book:l.book,type:'Returned',out:l.out,date:TODAY})}
 function resolveOb(id){if(CLOUD){cloudResolve(id);return}const o=D.obl.find(x=>x.id===id);if(!o||o.status!=='Pending')return;o.status='Resolved';if(o.loan){const l=D.loans.find(x=>x.tx===o.loan);if(l)returnLoan(l);o.action='Book returned on '+TODAY+'.'}else o.action='Settled on '+TODAY+' (recorded by '+ME.name+').';toast('','Obligation resolved',o.id+' for '+esc(st(o.sid).name)+' is resolved.'+(syncState(o.sid)!=='Up to date'?' Send the updated clearance to the SIS.':''))}
 
-// ================= Actions =================
 const A={
  go(v){S.cat.detail=null;S.stu.profile=null;if(S.ci.result)S.ci=blankCi();if(S.co.result)S.co=blankCo();S.modal=null;go(v)},
  filtergo(v){const[p,f]=v.split('|');if(p==='loans')S.lo.st=f;if(p==='history')S.hi.type=f;if(p==='clearance'){S.cl.sync=f;S.cl.dec='All'}S.pg={};A.go(p)},
@@ -78,7 +75,7 @@ const A={
  toastx(){S.toast=null;render()},close:closeModal,
  sort(v){const[id,i]=v.split('|'),s=S.sort[id];S.sort[id]=s&&s.i===+i?{i:+i,d:-s.d}:{i:+i,d:1};render()},
  pg(v){const[id,p]=v.split('|');S.pg[id]=Math.max(1,+p);render()},
- // check out
+
  newbor(v){S.co=blankCo();const b=v&&bk(v);if(b&&b.avail)S.co.picks=[v];S.cat.detail=null;S.modal=null;go('borrowing');focusId('co-q')},
  borfor(sid){S.co=blankCo();S.stu.profile=null;S.modal=null;go('borrowing');coLookup(sid)},
  copick(id){S.co.matches=[];coLookup(id)},coretry(){coLookup(S.co.pending)},
@@ -89,7 +86,7 @@ const A={
  coconfirm(){const C=S.co,s=st(C.sid);openModal(()=>confirmModal('Confirm borrowing?',`<p style="margin:0">Issue ${plural(C.picks.length,'book')} to <b>${esc(s.name)}</b> (${C.sid}), due <b>${DUE}</b>:</p><ul class="plain">${C.picks.map(id=>`<li>${esc(bk(id).title)} <span class="muted">· ${id}</span></li>`).join('')}</ul><p class="muted" style="margin:0">Copies on the shelf go down by one for each title.</p>`,'Confirm borrowing','cosave'))},
  cosave:coSave,coback(){S.co.result=null;render()},coretrysave(){S.co.fail=false;S.co.result=null;coSave()},
  coreset(){S.co=blankCo();render();focusId('co-q')},
- // check in
+
  retopen(tx){S.ci=blankCi();S.ci.tx=tx;S.modal=null;S.pop=null;S.stu.profile=null;go('returning')},
  ciselect(tx){S.ci.tx=tx;S.ci.cond=null;S.ci.notes='';S.ci.err='';S.ci.phase='idle';render();window.scrollTo(0,0)},
  cicond(c){S.ci.cond=c;S.ci.err='';render();if(c==='Damaged')focusId('ci-notes')},
@@ -98,7 +95,7 @@ const A={
   openModal(()=>confirmModal(R.cond==='Damaged'?'Record a damaged return?':'Record this book as missing?',`<p style="margin:0">${esc(b.title)} (copy ${l.copy}) from <b>${esc(s.name)}</b>.</p><p style="margin:0">${R.cond==='Damaged'?'A Damaged Book obligation is created and the copy is set aside for repair.':'The copy is removed from stock and a Missing Book obligation is created.'} ${esc(s.name)} cannot borrow until it is settled.</p>`,R.cond==='Damaged'?'Record damaged return':'Record as missing','cisave',R.cond==='Damaged'?'a':'r'))},
  cisave:ciSave,ciback(){S.ci=blankCi();render();focusId('ci-q')},cinext(){S.ci=blankCi();render();focusId('ci-q')},
  txmodal(tx){openModal(()=>txModal(tx))},
- // catalog
+
  catback(){S.cat.detail=null;render()},catclear(){S.cat={q:'',cat:'All',av:'All',detail:null};render()},
  bookview(id){S.modal=null;S.cat.detail=id;S.gq='';if(S.view!=='books')go('books');else{render();window.scrollTo(0,0)}},
  bookform(id){S.bookEdit=id||null;openModal(()=>bookModal(S.bookEdit))},
@@ -118,7 +115,7 @@ const A={
   openModal(()=>confirmModal('Archive '+esc(b.title)+'?','<p style="margin:0">The title is removed from borrowing and the active catalog. Its copies, transaction history and reports stay available, and you can restore it later.</p>','Archive record','bookarchiveok','a'))},
  bookarchiveok(){if(CLOUD){cloudArchive(S.cat.detail,true);return}const b=bk(S.cat.detail);b.archived=true;b.archivedOn=TODAY;S.co.picks=S.co.picks.filter(x=>x!==b.id);S.modal=null;toast('','Record archived',esc(b.title)+' is archived. Its history is kept.');render()},
  bookrestore(id){if(CLOUD){cloudArchive(id,false);return}const b=bk(id);b.archived=false;delete b.archivedOn;toast('','Record restored',esc(b.title)+' is active again.');render()},
- // students & clearance
+
  stuopen(sid){S.modal=null;S.pop=null;S.gq='';S.stu.profile=sid;S.stu.ref='idle';if(S.view!=='students')go('students');else{render();window.scrollTo(0,0)}},
  stuback(){S.stu.profile=null;render()},stusim(v){S.stu.sim=v;render()},
  sturefresh(){const sid=S.stu.profile,U=S.stu;U.ref='busy';render();setTimeout(()=>{const p='/api/students/'+sid;if(U.sim==='fail'){log('GET',p,'504',10000);U.ref='fail';U.sim='normal';toast('r','The SIS is not responding','Showing the last retrieved details. Try again in a moment.')}else if(U.sim==='unauth'){log('GET',p,'401',60);U.ref='unauth';U.sim='normal';toast('r','The SIS rejected the request','The library’s API key may have expired.')}else{log('GET',p,'200',220);D.sisSeen[sid]=TODAY+', '+stamp();U.ref='idle';toast('','Student details refreshed','Retrieved from the Student Information System.')}render()},900)},
@@ -130,18 +127,17 @@ const A={
  clsend(sid){if(!sid||S.send[sid]==='busy')return;S.pop=null;S.send[sid]='busy';render();
   if(sisLive()){const dec=clearance(sid).decision,prev=sisStatus(sid);S.sendErr=S.sendErr||{};sisSend(sid,dec).then(r=>{const t=r.time||sisTime(new Date());D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});if(CLOUD){cloudLogSend(sid,'sent',200);return}S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.');render()}).catch(e=>{S.sendErr[sid]=sisErr(e);S.send[sid]=/refused/.test(S.sendErr[sid])?'unauth':'fail';if(CLOUD)sisSaveBorrower(sid).then(()=>rpc('record_clearance_send',{p_student_id:sid,p_result:S.send[sid]==='unauth'?'rejected':'failed',p_http_code:S.send[sid]==='unauth'?403:0})).catch(()=>{});toast('r','Clearance not sent',esc(S.sendErr[sid]));render()});return}
   setTimeout(()=>{const p='/api/sis/library-clearances';if(S.sendSim==='fail'){log('POST',p,'504',10000);S.send[sid]='fail';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'failed',504);toast('r','Clearance not sent','The SIS did not respond. '+esc(st(sid).name)+'’s result was not delivered; send it again.')}else if(S.sendSim==='unauth'){log('POST',p,'401',60);S.send[sid]='unauth';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'rejected',401);toast('r','Clearance rejected','The SIS rejected the update (401).')}else if(CLOUD){log('POST',p,'200',200);cloudLogSend(sid,'sent',200);return}else{log('POST',p,'200',200);const dec=clearance(sid).decision,t=TODAY+', '+stamp(),prev=sisStatus(sid);D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.')}render()},1000)},
- // reports, settings
+
  reptype(t){S.rep.type=t;render()},
  export(){toast('b','Export prepared',S.rep.type+' report'+(S.rep.type==='Borrowing'?', '+S.rep.from+' to '+S.rep.to:'')+'. CSV download is simulated in this prototype.');render()},
  ntog(k){S.set.notif[k]=!S.set.notif[k];toast('','Preference saved','Notification setting updated.');render()},
  saveprof(){toast('','Profile saved','Your account details were updated.');render()},
  testapi(){S.apiTest='busy';render();setTimeout(()=>{S.apiTest='ok';log('GET','/api/health','200',120);toast('','Connection OK','The SIS answered in 120 ms.');render()},900)},
- // SIS demo
+
  sistab(t){S.sis.tab=t;S.sis.sid=null;S.navOpen=false;render();window.scrollTo(0,0)},sisopen(id){S.sis.sid=id;render();window.scrollTo(0,0)},
 };
 function dirty(){const b=bk(S.bookEdit);return ['title','author','isbn','shelf'].some(k=>val('f_'+k)!==String(b[k]))||val('f_total')!==String(b.total)}
 
-// ================= Events =================
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');
  let changed=false;
@@ -184,13 +180,10 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S.au
 if(CLOUD)bootCloud();
 render();
 sisBoot();
-// ---- Newer version check ----
-// GitHub Pages lets browsers keep an old copy of the page for ~10 minutes. Each build writes version.json; when it
-// differs from this page's LMS_BUILD, the page reloads itself (on open, when the tab comes back, every 5 minutes).
-// It never reloads in the middle of work (books picked, a save running, a dialog open): it shows a note instead.
+
 async function verCheck(boot){if(!window.LMS_BUILD||location.protocol==='file:')return;
  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.json()).build;if(!v||v===window.LMS_BUILD)return;
-  const k='sinag-lms-reload-'+v;if(sessionStorage.getItem(k))return; // already reloaded once for this version: no loop
+  const k='sinag-lms-reload-'+v;if(sessionStorage.getItem(k))return;
   const busy=S.modal||S.co.picks.length||S.co.saving||Object.values(S.send).includes('busy');
   if(!boot&&busy){if(S.verNote!==v){S.verNote=v;toast('','A newer version of the site is ready','Finish what you are doing, then reload the page (Ctrl+F5).');render()}return}
   sessionStorage.setItem(k,'1');const u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}catch(e){}}

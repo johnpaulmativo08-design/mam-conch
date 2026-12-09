@@ -1,11 +1,10 @@
-// ================= Dashboard =================
 const DESK={
  borrow:['Borrow','out','F2','Scan the student ID card, or type a student number or name','Next: <b>add books</b> → <b>review</b> → <b>confirm</b>','Loan period <b>14 days</b>','Limit <b>3 books</b>'],
  return:['Return','in','F3','Scan the book, or type a Book ID, transaction ID or student','Then: <b>check the condition</b> → <b>confirm</b>','Overdue returns close the obligation',''],
  student:['Find student','users','F4','Type a student name or 9-digit student number','Shows loans, obligations and clearance on one page','',''],
  catalog:['Search catalog','book','F5','Title, author, ISBN or Book ID','Shows copies on the shelf and shelf location','',''],
  clearance:['Clearance','cert','F6','Type a student name or number','See what a student still owes, then <b>send the result to the SIS</b>','','']};
-// Home shows a few books from every subject, taken in turn, so the shelf stays one or two rows.
+
 function shelfPick(list,n){const by={};list.forEach(b=>(by[b.cat]=by[b.cat]||[]).push(b));const g=Object.values(by),out=[];for(let i=0;out.length<n&&g.some(x=>x[i]);i++)g.forEach(x=>{if(x[i]&&out.length<n)out.push(x[i])});return out}
 function dashboard(){
  const T=S.desk.tab,dk=DESK[T],od=D.loans.filter(l=>l.late),ai=actionItems(),pend=D.obl.filter(o=>o.status==='Pending').length;
@@ -47,21 +46,20 @@ function attention(){
  table('attn',[{label:'Priority',sort:1},{label:'Item'},{label:'Details'},{label:''}],list.map(x=>({k:x.k,sv:[x.p],cells:[badge(x.k==='r'?'Overdue':x.k==='a'?'Pending':'Borrowed',x.tag),`<b>${esc(x.t)}</b>`,`<span class="muted">${esc(x.d)}</span>`,`<button class="btn btn-sm${x.k==='r'?' btn-pri':''}" data-a="${x.act}" data-v="${esc(x.v)}">${x.btn}</button>`]})),{caption:'Action required',empty:emptyBox('Nothing needs attention','There are no open items of this type.')}),{flush:1});
 }
 
-// ================= Check out =================
 function stepbar(items){return `<ol class="steps" aria-label="Progress">${items.map((x,i)=>`<li class="${x[1]}"${x[1]==='cur'?' aria-current="step"':''}><span class="n">${x[1]==='done'?ic('check',12):x[1]==='blk'?'!':i+1}</span><span class="lbl-s">${x[0]}</span></li>`).join('')}</ol>`}
 function checkout(){
  const C=S.co;if(C.result)return coResult();
  const sid=C.sid,s=sid&&st(sid),e=sid&&eligibility(sid),ready=!!(sid&&e.ok),lim=e?e.left:0;
  const head=phead([['Dashboard','dashboard'],'Circulation','Borrowing'],'Borrowing','Identify the borrower, add up to '+MAX_LOANS+' books, review and confirm. Nothing is saved until you confirm.',`<button class="btn" data-a="coreset">${ic('refresh',16)}Start over</button>`);
  const steps=stepbar([['Identify borrower',!sid?'cur':e.ok?'done':'blk'],['Add books',!ready?'':C.picks.length?'done':'cur'],['Review & confirm',ready&&C.picks.length?'cur':'']]);
- // left: borrower
+
  let L=`<form class="inline-form" data-a="cofind" novalidate>${field('co-q','Student number or name',`<input class="inp${C.phase==='nf'?' bad':''}" id="co-q" data-live="co.q" value="${esc(C.q)}" placeholder="e.g. 202614067 or Ronquillo" autocomplete="off"${C.phase==='busy'?' disabled':''} aria-describedby="co-q-h" aria-controls="co-sugg">`,{help:'Type a student number, or pick from the list below.'})}<button class="btn btn-pri" type="submit"${C.phase==='busy'?' disabled':''} style="margin-bottom:${C.phase==='nf'?'0':'23px'}">Find</button></form>`;
- // Easy finder: once 6 digits are typed, list the students whose number starts with them.
+
  const qd=C.q.trim();
  if(!sid&&C.phase!=='busy'&&/^\d{6,9}$/.test(qd)){const hits=sids().filter(id=>id.startsWith(qd)).slice(0,6);
   L+=hits.length?`<ul class="sugg" id="co-sugg" role="listbox" aria-label="Matching students">${hits.map(id=>{const s=st(id);return `<li><button type="button" role="option" data-a="copick" data-v="${id}"><span class="av">${esc(initials(s.name))}</span><span class="t"><b>${esc(s.name)}</b><small><span class="mono"><mark>${id.slice(0,qd.length)}</mark>${id.slice(qd.length)}</span> · ${esc(s.short)} · ${esc(s.yl)}</small></span>${s.status==='Enrolled'?'':badge('Not Enrolled','Not enrolled')}</button></li>`}).join('')}</ul>`
    :`<p class="sugg-none" id="co-sugg" role="status">No student number starts with ${esc(qd)}.</p>`}
- // Full list: with the box empty, every student is listed so the librarian can just pick one.
+
  if(!sid&&!qd&&!['busy','pick'].includes(C.phase)){const all=sids();
   L+=`<p class="lbl-t sugg-h">All students <span class="muted">(${all.length})</span></p><ul class="sugg sugg-all" aria-label="All students">${all.map(id=>{const s=st(id);return `<li><button type="button" data-a="copick" data-v="${id}"><span class="av">${esc(initials(s.name))}</span><span class="t"><b>${esc(s.name)}</b><small><span class="mono">${id}</span> · ${esc(s.short)} · ${esc(s.yl)}</small></span>${s.status==='Enrolled'?'':badge('Not Enrolled','Not enrolled')}</button></li>`}).join('')}</ul>`}
  if(C.phase==='busy')L+=`<div style="margin-top:14px">${skel(4)}<p class="muted" style="font-size:12.5px;margin:10px 0 0">Retrieving the record from the Student Information System…</p></div>`;
@@ -77,12 +75,12 @@ function checkout(){
   <div class="row" style="margin-top:10px"><button class="link" data-a="cochange">Change borrower</button><span class="muted">·</span><button class="link" data-a="stuopen" data-v="${sid}">Student record</button></div></div>`;
  }
  L+=`<div class="sim" style="margin-top:12px"><b>Demo control</b><div class="row"><button class="switch" role="switch" aria-checked="${C.outage}" data-a="cooutage" aria-label="Make the next student search fail"></button>Next search: SIS not responding</div></div>`;
- // centre: books
+
  const q=C.bq.trim().toLowerCase(),books=activeBooks().filter(b=>!q||(b.title+' '+b.author+' '+b.isbn+' '+b.id).toLowerCase().includes(q));
  const full=C.picks.length>=lim;
  let M=`<div style="padding:12px 16px;border-bottom:1px solid var(--line)">${searchF('co-bq','co.bq',C.bq,'Title, author, ISBN or Book ID','Search books to add')}${ready?`<p class="muted" style="margin:8px 0 0;font-size:12.5px">${full?`<b style="color:var(--a)">Limit reached.</b> ${esc(s.name)} can borrow ${plural(lim,'more book')} in total.`:`${esc(s.name.split(' ')[0])} can borrow ${plural(lim-C.picks.length,'more book')}. One copy per title.`}</p>`:''}</div>`;
  M+=books.length?`<ul class="blist" aria-label="Books">${books.map(b=>{const on=C.picks.includes(b.id),none=!b.avail,has=!!C.sid&&activeLoans(C.sid).some(l=>l.book===b.id);return `<li class="${on?'sel':''}">${cover(b)}<div class="t"><b>${esc(b.title)}</b><small>${esc(b.author)}</small><small><span class="mono">${b.id}</span> · Shelf ${b.shelf} · ISBN ${b.isbn}</small></div><div class="av-c">${badge(b.avail?'Available':'Unavailable',b.avail?b.avail+' of '+b.total:'None')}<small style="display:block;margin-top:3px">on shelf</small></div>${on?`<button class="btn btn-sm" data-a="coremove" data-v="${b.id}" aria-label="Remove ${esc(b.title)}">${ic('check',14)}Added</button>`:has?`<button class="btn btn-sm" disabled data-tip="${esc(st(C.sid).name)} already has a copy of this book" aria-label="${esc(b.title)}: already borrowed by this student">${ic('check',14)}Already borrowed</button>`:`<button class="btn btn-sm${ready&&!none&&!full?' btn-steel':''}" data-a="coadd" data-v="${b.id}"${!ready||none||full?' disabled':''} aria-label="Add ${esc(b.title)}">${ic('plus',14)}Add</button>`}</li>`}).join('')}</ul>`:emptyBox('No books match','Search by title, author, ISBN or Book ID. The catalog has '+activeBooks().length+' active titles.');
- // right: transaction
+
  const picks=C.picks.map(bk);
  let R=`<dl class="dl" style="grid-template-columns:auto 1fr"><dt>Borrower</dt><dd>${sid?esc(s.name)+' <span class="muted">· '+sid+'</span>':'<span class="muted">Not identified</span>'}</dd></dl>`;
  R+=`<h3 style="margin:14px 0 2px">Items <span class="muted" style="font-weight:500">(${picks.length}${ready?' of '+lim+' allowed':''})</span></h3>`;
@@ -104,7 +102,6 @@ function coResult(){
   {foot:`<button class="btn" data-a="stuopen" data-v="${C.sid}">Open student record</button><button class="btn btn-pri" data-a="coreset">${ic('out',16)}Next borrowing</button>`})+`</div>`;
 }
 
-// ================= Check in =================
 function checkin(){
  const R=S.ci;if(R.result)return ciResult();
  const head=phead([['Dashboard','dashboard'],'Circulation','Returning'],'Returning','Find the loan, assess the book’s condition, then confirm the return.',`<button class="btn" data-a="go" data-v="loans">${ic('loans',16)}Current loans</button>`);
@@ -140,7 +137,6 @@ function ciResult(){
  {foot:`${r.newOb?`<button class="btn" data-a="openob" data-v="${r.newOb}">View obligation</button>`:`<button class="btn" data-a="stuopen" data-v="${r.sid}">Open student record</button>`}<button class="btn btn-pri" data-a="cinext">${ic('in',16)}Next return</button>`})+`</div>`;
 }
 
-// ================= Current loans & borrowing history =================
 function loansView(){
  const F=S.lo,q=F.q.trim().toLowerCase(),list=D.loans.filter(l=>(F.st==='All'||(F.st==='Overdue'?l.late:!l.late))&&(!q||(l.tx+' '+l.sid+' '+st(l.sid).name+' '+l.book+' '+bk(l.book).title).toLowerCase().includes(q)));
  return phead([['Dashboard','dashboard'],'Circulation','Current loans'],'Current loans','Every book currently borrowed. Select a loan to process its return.',`<button class="btn btn-pri" data-a="newbor">${ic('out',16)}New borrowing</button>`)+
