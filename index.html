@@ -1287,7 +1287,7 @@ function obModal(id){const o=D.obl.find(x=>x.id===id),s=st(o.sid),b=bk(o.book);
 function reports(){
  const P=S.rep,from=Date.parse(P.from),to=Date.parse(P.to)+864e5-1,inP=d=>{const n=d2n(d);return n>=from&&n<=to};
  let sumr,cols,rows,note2='Current status. The reporting period does not apply.',period=false;
- if(P.type==='Borrowing'){period=true;const ev=events().filter(e=>inP(e.date)).sort((a,b)=>d2n(b.date)-d2n(a.date));sumr=[['Borrowings',ev.filter(e=>e.type==='Borrowing').length],['Returns',ev.filter(e=>e.type==='Returned').length],['Damaged or missing',ev.filter(e=>e.type==='Damaged'||e.type==='Missing').length]];cols=[{label:'Date',sort:1},{label:'Transaction'},{label:'Type',sort:1},{label:'Borrower',sort:1},{label:'Book',sort:1}];rows=ev.map(e=>({sv:[d2n(e.date),0,e.type,st(e.sid).name,bk(e.book).title],cells:[e.date,`<span class="mono">${e.tx}</span>`,badge(e.type==='Borrowing'?'Borrowing':e.type),esc(st(e.sid).name),esc(bk(e.book).title)]}));note2='Transactions dated within the period.'}
+ if(P.type==='Borrowing'){period=true;const ev=events().concat(D.history.filter(h=>h.out).map(h=>({tx:h.tx,sid:h.sid,book:h.book,type:'Borrowing',date:h.out}))).filter(e=>inP(e.date)).sort((a,b)=>d2n(b.date)-d2n(a.date));sumr=[['Borrowings',ev.filter(e=>e.type==='Borrowing').length],['Returns',ev.filter(e=>e.type==='Returned').length],['Damaged or missing',ev.filter(e=>e.type==='Damaged'||e.type==='Missing').length]];cols=[{label:'Date',sort:1},{label:'Transaction'},{label:'Type',sort:1},{label:'Borrower',sort:1},{label:'Book',sort:1}];rows=ev.map(e=>({sv:[d2n(e.date),0,e.type,st(e.sid).name,bk(e.book).title],cells:[e.date,`<span class="mono">${e.tx}</span>`,badge(e.type==='Borrowing'?'Borrowing':e.type),esc(st(e.sid).name),esc(bk(e.book).title)]}));note2='Transactions dated within the period.'}
  if(P.type==='Overdue'){const od=D.loans.filter(l=>l.late);sumr=[['Overdue loans',od.length],['Average days late',od.length?(sum(od,l=>l.late)/od.length).toFixed(1):'0'],['Longest',od.length?Math.max(...od.map(l=>l.late))+' days':'—']];cols=[{label:'Borrower',sort:1},{label:'Book',sort:1},{label:'Due',sort:1},{label:'Days late',sort:1,num:1}];rows=od.map(l=>({k:'r',sv:[st(l.sid).name,bk(l.book).title,d2n(l.due),l.late],cells:[two(esc(st(l.sid).name),l.sid),esc(bk(l.book).title),l.due,l.late]}))}
  if(P.type==='Obligations'){const ts=['Overdue Book','Missing Book','Damaged Book','Unreturned Book'];sumr=[['Pending',D.obl.filter(o=>o.status==='Pending').length],['Resolved',D.obl.filter(o=>o.status==='Resolved').length],['Students affected',new Set(D.obl.filter(o=>o.status==='Pending').map(o=>o.sid)).size]];cols=[{label:'Type',sort:1},{label:'Pending',sort:1,num:1},{label:'Resolved',sort:1,num:1}];rows=ts.map(t=>{const p=D.obl.filter(o=>o.type===t&&o.status==='Pending').length,r=D.obl.filter(o=>o.type===t&&o.status==='Resolved').length;return {sv:[t,p,r],cells:[badge(t),p,r]}})}
  if(P.type==='Clearance'){const ids=sids();sumr=[['Cleared',ids.filter(id=>clearance(id).cleared).length],['Not cleared',ids.filter(id=>!clearance(id).cleared).length],['Not yet in the SIS',ids.filter(id=>syncState(id)!=='Up to date').length]];cols=[{label:'Student',sort:1},{label:'Course',sort:1},{label:'Decision',sort:1},{label:'Reason'},{label:'SIS shows',sort:1}];rows=ids.map(id=>{const c=clearance(id);return {sv:[st(id).name,st(id).short,c.decision,0,sisStatus(id)],cells:[two(esc(st(id).name),id),st(id).short,badge(c.decision),c.items.length?esc([...new Set(c.items.map(i=>i.kind))].join(', ')):'—',badge(sisStatus(id))]}})}
@@ -1366,6 +1366,8 @@ async function loadAll(){
  const [br,bks,cps,lns,obs,snd]=res.map(r=>r.data||[]);
  const today=new Date();today.setHours(0,0,0,0);
  TODAY=dateD(today);DUE=dateD(new Date(today.getTime()+LOAN_DAYS*864e5));
+ // reports: default period ends today (the sample data's 16 Nov end only fits demo mode)
+ if(S.rep.to==='2026-11-16')S.rep.to=ymd(TODAY);
  D.students={};D.sisSeen={};
  br.forEach(b=>{D.students[b.student_id]={name:b.full_name,course:b.course,short:shortCourse(b.course),year:yearSort(b.year_level),yl:b.year_level,status:b.enrollment_status};D.sisSeen[b.student_id]=tsD(b.synced_at)});
  const cp={};cps.forEach(c=>(cp[c.book_id]=cp[c.book_id]||[]).push(c));
@@ -1375,6 +1377,7 @@ async function loadAll(){
  D.obl=obs.map(o=>({id:o.id,sid:o.student_id,book:o.book_id,type:o.type,due:isoD(o.due_on),status:o.status,loan:o.loan_tx||undefined,action:o.required_action})).sort((a,b)=>b.id.localeCompare(a.id));
  D.sent={};D.sisLog=[];D.clearLog=[];const last={};
  snd.forEach(s=>{if(s.result!=='sent')return;const t=tsD(s.sent_at);D.sisLog.unshift({sid:s.student_id,prev:last[s.student_id]||'Pending',next:s.decision,time:t});D.clearLog.unshift({sid:s.student_id,time:t,res:s.decision});last[s.student_id]=s.decision;D.sent[s.student_id]={status:s.decision,time:t}});
+ sisAfterLoad();
 }
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw new Error(error.message);return data}
 async function refresh(){try{await loadAll()}catch(e){toast('r','Could not reload records',esc(e.message))}render()}
@@ -1407,7 +1410,7 @@ function bootCloud(){
 // ---------- changes, all through the database rules ----------
 async function cloudBorrow(){
  const C=S.co;
- try{const r=await rpc('borrow_books',{p_student_id:C.sid,p_book_ids:C.picks});await loadAll();C.result={ok:true,items:r.map(x=>({tx:x.tx,book:x.book_id,copy:x.copy_code})),time:stamp()};toast('','Borrowing recorded',plural(r.length,'book')+' issued to '+esc(st(C.sid).name)+', due '+DUE+'.')}
+ try{await sisSaveBorrower(C.sid);const r=await rpc('borrow_books',{p_student_id:C.sid,p_book_ids:C.picks});await loadAll();C.result={ok:true,items:r.map(x=>({tx:x.tx,book:x.book_id,copy:x.copy_code})),time:stamp()};toast('','Borrowing recorded',plural(r.length,'book')+' issued to '+esc(st(C.sid).name)+', due '+DUE+'.')}
  catch(e){C.result={ok:false,msg:e.message}}
  C.saving=false;render();window.scrollTo(0,0);
 }
@@ -1436,7 +1439,7 @@ async function cloudArchive(id,on){
  render();
 }
 async function cloudLogSend(sid,result,code){
- try{const r=await rpc('record_clearance_send',{p_student_id:sid,p_result:result,p_http_code:code});await loadAll();
+ try{await sisSaveBorrower(sid);const r=await rpc('record_clearance_send',{p_student_id:sid,p_result:result,p_http_code:code});await loadAll();
   if(result==='sent'){S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+r.decision+' in the Student Information System.')}}
  catch(e){S.send[sid]='fail';toast('r','Could not record the send',esc(e.message))}
  render();
@@ -1469,20 +1472,29 @@ function sisRow(r){const y=r.year_level,yl=typeof y==='number'?(YEARS[y]||'Year 
  const name=r.name||[r.first_name,r.middle_name,r.surname,r.suffix].filter(Boolean).join(' ');
  const lc=Array.isArray(r.library_clearances)?r.library_clearances[0]:r.library_clearances;
  return {sid:r.student_id,rec:{name,...courseInfo(r.course),year:yn>0?yn:9,yl,status:r.enrollment_status||'Not Enrolled',sisId:r.id},clr:lc&&lc.status?{status:lc.status,time:sisTime(lc.updated_at)}:null}}
-function sisApply(rows){const st2={},sent={};rows.forEach(r=>{const x=sisRow(r);if(!x.sid)return;st2[x.sid]=x.rec;if(x.clr)sent[x.sid]=x.clr});
+// SIS.base = students and sends from the library side (sample data, or our database after each reload)
+const sisBase=()=>SIS.base||SAMPLE;
+function sisAfterLoad(){SIS.base={students:D.students,sent:D.sent};if(sisLive()&&SIS.st)sisMerge()}
+function sisRestore(){const b=sisBase();D.students=b.students;D.sent=b.sent}
+function sisMerge(){const st2={...SIS.st},base=sisBase().students;
  // students with library records who are no longer in the SIS stay visible, marked as missing there
- [...D.loans,...D.history,...D.obl].forEach(o=>{if(o.sid&&!st2[o.sid]&&SAMPLE.students[o.sid])st2[o.sid]={...SAMPLE.students[o.sid],status:'Not in SIS'}});
- D.students=st2;D.sent=sent;SIS.count=rows.length;SIS.loaded=sisTime(new Date())}
+ [...D.loans,...D.history,...D.obl].forEach(o=>{if(o.sid&&!st2[o.sid]&&base[o.sid])st2[o.sid]={...base[o.sid],status:'Not in SIS'}});
+ D.students=st2;D.sent={...SIS.sent}}
+function sisApply(rows){const st2={},sent={};rows.forEach(r=>{const x=sisRow(r);if(!x.sid)return;st2[x.sid]=x.rec;if(x.clr)sent[x.sid]=x.clr});
+ SIS.st=st2;SIS.sent=sent;sisMerge();SIS.count=rows.length;SIS.loaded=sisTime(new Date())}
+// Our database keeps its own copy of a borrower (needed for loans and clearance logs); refresh it from the SIS first.
+async function sisSaveBorrower(sid){if(!CLOUD||!sisLive())return;const s=st(sid);if(!s||!s.sisId)return;
+ await rpc('upsert_borrower',{p_student_id:sid,p_full_name:s.name,p_course:s.course,p_year_level:s.yl||'Irregular',p_enrollment_status:s.status==='Enrolled'?'Enrolled':'Not Enrolled'})}
 async function sisTimed(path,m,fn){const t0=performance.now();try{const r=await fn();if(r.error)throw r.error;log(m,path,'200',Math.round(performance.now()-t0));D.api[0].t=sisClock();return r}catch(e){log(m,path,e.status||e.code||'ERR',Math.round(performance.now()-t0));D.api[0].t=sisClock();throw e}}
 const sisClock=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 async function sisLoad(){const rows=[];for(let o=0;;o+=100){const {data}=await sisTimed('students (all)','GET',()=>SIS.client.from('students').select(SIS_COLS).is('deleted_at',null).order('student_id').range(o,o+99));rows.push(...data);if(data.length<100)break}sisApply(rows)}
 async function sisFetchOne(id){const {data}=await sisTimed('students?student_id='+id,'GET',()=>SIS.client.from('students').select(SIS_COLS).eq('student_id',id).is('deleted_at',null).maybeSingle());
- if(!data)return null;const x=sisRow(data);D.students[id]=x.rec;if(x.clr)D.sent[id]=x.clr;else delete D.sent[id];D.sisSeen[id]=sisTime(new Date());return x.rec}
+ if(!data)return null;const x=sisRow(data);SIS.st=SIS.st||{};SIS.sent=SIS.sent||{};SIS.st[id]=x.rec;D.students[id]=x.rec;if(x.clr){SIS.sent[id]=x.clr;D.sent[id]=x.clr}else{delete SIS.sent[id];delete D.sent[id]}D.sisSeen[id]=sisTime(new Date());return x.rec}
 async function sisSend(sid,status){const s=st(sid);if(!s||!s.sisId)throw new Error('This student has no record in the SIS.');
  const {data}=await sisTimed('library_clearances ('+sid+')','POST',()=>SIS.client.from('library_clearances').upsert({student_id:s.sisId,status},{onConflict:'student_id'}).select('status,updated_at').maybeSingle());
  if(!data||data.status!==status)throw new Error('The SIS did not confirm the update.');return data}
 async function sisConnect(){SIS.state='checking';if(!SIS.real){D.api=[];SIS.real=true}render();
- try{await sisLoad();SIS.state='on';SIS.err=''}catch(e){SIS.state='err';SIS.err=sisErr(e);D.students=SAMPLE.students;D.sent=SAMPLE.sent}render()}
+ try{await sisLoad();SIS.state='on';SIS.err=''}catch(e){SIS.state='err';SIS.err=sisErr(e);sisRestore()}render()}
 async function sisBoot(){if(!SIS_ON)return;
  if(typeof supabase==='undefined'){SIS.state='err';SIS.err='Could not load the connection library. Check the internet connection.';render();return}
  SIS.client=supabase.createClient(SISC.sisUrl,SISC.sisKey,{auth:{storageKey:'sinag-lms-sis-auth',persistSession:true,autoRefreshToken:true}});
@@ -1492,9 +1504,9 @@ async function sisSignIn(){const f=SIS.f;if(f.busy)return;f.err='';if(!f.email.t
  f.busy=true;render();
  try{const {data,error}=await SIS.client.auth.signInWithPassword({email:f.email.trim(),password:f.pw});if(error)throw error;SIS.email=data.user.email||f.email.trim();f.pw='';f.busy=false;await sisConnect();if(sisLive())toast('','Connected to the SIS',plural(SIS.count,'student')+' loaded from the Student Information System.')}
  catch(e){f.busy=false;f.pw='';f.err=sisErr(e);render()}}
-async function sisSignOut(){try{await SIS.client.auth.signOut({scope:'local'})}catch(e){}SIS.state='signin';SIS.email='';D.students=SAMPLE.students;D.sent=SAMPLE.sent;S.co.sid=null;S.co.phase='';render();toast('','Disconnected from the SIS','Showing the sample students until you connect again.')}
+async function sisSignOut(){try{await SIS.client.auth.signOut({scope:'local'})}catch(e){}SIS.state='signin';SIS.email='';SIS.st=null;SIS.sent=null;sisRestore();S.co.sid=null;S.co.phase='';render();toast('','Disconnected from the SIS',CLOUD?'Showing the students saved in the library database until you connect again.':'Showing the sample students until you connect again.')}
 // banner on pages that show students while the live link is not on
-const sisBanner=()=>SIS_ON&&!sisLive()?`<div style="margin:0 0 14px">${note(SIS.state==='err'?'r':'a',SIS.state==='checking'?'Connecting to the SIS…':SIS.state==='err'?'Not connected to the SIS':'Not connected to the SIS yet',SIS.state==='checking'?'Loading students from the Student Information System.':(SIS.state==='err'?esc(SIS.err)+' ':'')+'Showing sample students. <button class="link" data-a="go" data-v="integration">Connect in SIS connection</button>')}</div>`:'';
+const sisBanner=()=>SIS_ON&&!sisLive()?`<div style="margin:0 0 14px">${note(SIS.state==='err'?'r':'a',SIS.state==='checking'?'Connecting to the SIS…':SIS.state==='err'?'Not connected to the SIS':'Not connected to the SIS yet',SIS.state==='checking'?'Loading students from the Student Information System.':(SIS.state==='err'?esc(SIS.err)+' ':'')+(CLOUD?'Showing students saved in the library database. ':'Showing sample students. ')+'<button class="link" data-a="go" data-v="integration">Connect in SIS connection</button>')}</div>`:'';
 
 // ================= Render =================
 const app=document.getElementById('app');
@@ -1626,7 +1638,7 @@ const A={
  clsim(v){S.sendSim=v;render()},
  sisout(){sisSignOut()},sisretry(){sisConnect()},sisreload(){if(sisLive())sisConnect().then(()=>{if(sisLive())toast('','Students reloaded',plural(SIS.count,'student')+' loaded from the SIS.')})},
  clsend(sid){if(!sid||S.send[sid]==='busy')return;S.pop=null;S.send[sid]='busy';render();
-  if(sisLive()){const dec=clearance(sid).decision,prev=sisStatus(sid);S.sendErr=S.sendErr||{};sisSend(sid,dec).then(r=>{const t=sisTime(r.updated_at)||sisTime(new Date());D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.');render()}).catch(e=>{S.sendErr[sid]=sisErr(e);S.send[sid]=/refused/.test(S.sendErr[sid])?'unauth':'fail';toast('r','Clearance not sent',esc(S.sendErr[sid]));render()});return}
+  if(sisLive()){const dec=clearance(sid).decision,prev=sisStatus(sid);S.sendErr=S.sendErr||{};sisSend(sid,dec).then(r=>{const t=sisTime(r.updated_at)||sisTime(new Date());D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});if(CLOUD){cloudLogSend(sid,'sent',200);return}S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.');render()}).catch(e=>{S.sendErr[sid]=sisErr(e);S.send[sid]=/refused/.test(S.sendErr[sid])?'unauth':'fail';if(CLOUD)sisSaveBorrower(sid).then(()=>rpc('record_clearance_send',{p_student_id:sid,p_result:S.send[sid]==='unauth'?'rejected':'failed',p_http_code:S.send[sid]==='unauth'?403:0})).catch(()=>{});toast('r','Clearance not sent',esc(S.sendErr[sid]));render()});return}
   setTimeout(()=>{const p='/api/sis/library-clearances';if(S.sendSim==='fail'){log('POST',p,'504',10000);S.send[sid]='fail';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'failed',504);toast('r','Clearance not sent','The SIS did not respond. '+esc(st(sid).name)+'’s result was not delivered; send it again.')}else if(S.sendSim==='unauth'){log('POST',p,'401',60);S.send[sid]='unauth';S.sendSim='normal';if(CLOUD)cloudLogSend(sid,'rejected',401);toast('r','Clearance rejected','The SIS rejected the update (401).')}else if(CLOUD){log('POST',p,'200',200);cloudLogSend(sid,'sent',200);return}else{log('POST',p,'200',200);const dec=clearance(sid).decision,t=TODAY+', '+stamp(),prev=sisStatus(sid);D.sent[sid]={status:dec,time:t};D.sisLog.unshift({sid,prev,next:dec,time:t});D.clearLog.unshift({sid,time:t,res:dec});S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+dec+' in the Student Information System.')}render()},1000)},
  // reports, settings
  reptype(t){S.rep.type=t;render()},

@@ -25,6 +25,8 @@ async function loadAll(){
  const [br,bks,cps,lns,obs,snd]=res.map(r=>r.data||[]);
  const today=new Date();today.setHours(0,0,0,0);
  TODAY=dateD(today);DUE=dateD(new Date(today.getTime()+LOAN_DAYS*864e5));
+ // reports: default period ends today (the sample data's 16 Nov end only fits demo mode)
+ if(S.rep.to==='2026-11-16')S.rep.to=ymd(TODAY);
  D.students={};D.sisSeen={};
  br.forEach(b=>{D.students[b.student_id]={name:b.full_name,course:b.course,short:shortCourse(b.course),year:yearSort(b.year_level),yl:b.year_level,status:b.enrollment_status};D.sisSeen[b.student_id]=tsD(b.synced_at)});
  const cp={};cps.forEach(c=>(cp[c.book_id]=cp[c.book_id]||[]).push(c));
@@ -34,6 +36,7 @@ async function loadAll(){
  D.obl=obs.map(o=>({id:o.id,sid:o.student_id,book:o.book_id,type:o.type,due:isoD(o.due_on),status:o.status,loan:o.loan_tx||undefined,action:o.required_action})).sort((a,b)=>b.id.localeCompare(a.id));
  D.sent={};D.sisLog=[];D.clearLog=[];const last={};
  snd.forEach(s=>{if(s.result!=='sent')return;const t=tsD(s.sent_at);D.sisLog.unshift({sid:s.student_id,prev:last[s.student_id]||'Pending',next:s.decision,time:t});D.clearLog.unshift({sid:s.student_id,time:t,res:s.decision});last[s.student_id]=s.decision;D.sent[s.student_id]={status:s.decision,time:t}});
+ sisAfterLoad();
 }
 async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw new Error(error.message);return data}
 async function refresh(){try{await loadAll()}catch(e){toast('r','Could not reload records',esc(e.message))}render()}
@@ -66,7 +69,7 @@ function bootCloud(){
 // ---------- changes, all through the database rules ----------
 async function cloudBorrow(){
  const C=S.co;
- try{const r=await rpc('borrow_books',{p_student_id:C.sid,p_book_ids:C.picks});await loadAll();C.result={ok:true,items:r.map(x=>({tx:x.tx,book:x.book_id,copy:x.copy_code})),time:stamp()};toast('','Borrowing recorded',plural(r.length,'book')+' issued to '+esc(st(C.sid).name)+', due '+DUE+'.')}
+ try{await sisSaveBorrower(C.sid);const r=await rpc('borrow_books',{p_student_id:C.sid,p_book_ids:C.picks});await loadAll();C.result={ok:true,items:r.map(x=>({tx:x.tx,book:x.book_id,copy:x.copy_code})),time:stamp()};toast('','Borrowing recorded',plural(r.length,'book')+' issued to '+esc(st(C.sid).name)+', due '+DUE+'.')}
  catch(e){C.result={ok:false,msg:e.message}}
  C.saving=false;render();window.scrollTo(0,0);
 }
@@ -95,7 +98,7 @@ async function cloudArchive(id,on){
  render();
 }
 async function cloudLogSend(sid,result,code){
- try{const r=await rpc('record_clearance_send',{p_student_id:sid,p_result:result,p_http_code:code});await loadAll();
+ try{await sisSaveBorrower(sid);const r=await rpc('record_clearance_send',{p_student_id:sid,p_result:result,p_http_code:code});await loadAll();
   if(result==='sent'){S.send[sid]='idle';toast('','Sent to the SIS',esc(st(sid).name)+' now shows '+r.decision+' in the Student Information System.')}}
  catch(e){S.send[sid]='fail';toast('r','Could not record the send',esc(e.message))}
  render();
