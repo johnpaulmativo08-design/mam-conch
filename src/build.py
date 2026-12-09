@@ -10,8 +10,8 @@ html = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name
         '<style>\n' + css + '\n</style>\n'
         # config.js holds the Supabase Project URL + publishable key (empty = demo with sample records)
         '<script src="config.js"></script>\n'
-        # The Supabase library is loaded only when config.js has a library or SIS address (both need the internet anyway).
-        '<script>if(window.LMS_CONFIG&&(LMS_CONFIG.supabaseUrl||LMS_CONFIG.sisUrl))document.write(\'<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\\/script>\')</script>\n'
+        # The Supabase library (supabase-js 2.45.4, saved in assets/vendor) is loaded only when config.js has a library or SIS address.
+        '<script>if(window.LMS_CONFIG&&(LMS_CONFIG.supabaseUrl||LMS_CONFIG.sisUrl))document.write(\'<script src="assets/vendor/supabase.js"><\\/script>\')</script>\n'
         '</head><body>\n<div id="app"></div>\n<script>\n' + js + '\n</script>\n</body></html>\n')
 (D.parent / 'index.html').write_text(html, encoding='utf-8')
 print('ok', len(html))
