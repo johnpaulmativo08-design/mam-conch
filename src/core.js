@@ -211,7 +211,7 @@ const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,demo:false
  sis:{tab:'dash',sid:null},
  sort:{},pg:{},bookEdit:null,editVals:null
 };
-const VIEWS=['dashboard','attention','borrowing','returning','loans','books','students','clearance','obligations','history','reports','integration','settings','help','sis'];
+const VIEWS=['dashboard','attention','borrowing','returning','loans','books','students','clearance','obligations','history','reports','integration','settings','help'];
 function go(v){if(!VIEWS.includes(v))v='dashboard';S.view=v;S.pop=null;S.navOpen=false;S.menu=null;S.gqOpen=false;if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}render();window.scrollTo(0,0)}
 function toast(k,title,msg){S.toast={k,title,msg};clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render()},4500)}
 
@@ -255,7 +255,7 @@ const TNAV=[
  ['books','Books'],
  ['Students',[['students','Students & borrowers','users'],['obligations','Obligations','file'],['history','Borrowing history','hist']]],
  ['clearance','Clearance',()=>sids().filter(id=>syncState(id)!=='Up to date').length],
- ['Reports',[['reports','Reports','chart'],['integration','SIS connection','api'],['settings','Settings','gear'],['sis','SIS demo (Group B)','school']]]
+ ['Reports',[['reports','Reports','chart'],['integration','SIS connection','api'],['settings','Settings','gear']]]
 ];
 const navOn=n=>Array.isArray(n[1])?n[1].some(x=>x[0]===S.view):S.view===n[0];
 function topNav(){
@@ -299,7 +299,7 @@ function loginView(){
  if(S.booting)f='<div class="empty"><span class="spin" style="border-color:#C9D3DE;border-top-color:var(--blue)"></span><b>Loading…</b></div>';
  else if(L.recovery)f=`<form data-a="newpw" novalidate><div><h2>Set a new password</h2><p class="muted" style="margin:4px 0 0">Use at least 8 characters.</p></div>${L.err?note('r','',L.err):''}${field('np1','New password','<input class="inp" id="np1" type="password" autocomplete="new-password">')}${field('np2','Repeat new password','<input class="inp" id="np2" type="password" autocomplete="new-password">')}<button class="btn btn-pri btn-block" type="submit"${L.busy?' disabled':''}>Save password</button></form>`;
  else if(L.forgot)f=`<form data-a="forgot" novalidate><div><h2>Reset your password</h2><p class="muted" style="margin:4px 0 0">We will email a reset link to your staff address.</p></div>${L.sent?note('g','Reset link sent','Check your email inbox for the link.'):''}${field('fe','Staff email',`<input class="inp" id="fe" type="email" value="${esc(L.email)}" autocomplete="username">`)}<button class="btn btn-pri btn-block" type="submit"${L.sent?' disabled':''}>Send reset link</button><button class="link" type="button" data-a="forgotoff" style="align-self:center">Back to sign in</button></form>`;
- else f=`<form data-a="login" novalidate><div><h2>Staff sign in</h2><p class="muted" style="margin:4px 0 0">Use your library staff account.</p></div>${L.err?note('r','Sign-in failed',L.err):''}${field('le','Email',`<input class="inp" id="le" type="email" autocomplete="username" value="${esc(L.email)}">`)}${field('lp','Password',`<div class="pw"><input class="inp${L.err?' bad':''}" id="lp" type="${L.show?'text':'password'}" autocomplete="current-password" value="${esc(L.pw)}"><button type="button" data-a="pwshow" aria-pressed="${L.show}">${L.show?'Hide':'Show'}</button></div>`)}<div class="row between"><span></span><button type="button" class="link" data-a="forgoton">Forgot password?</button></div><button class="btn btn-pri btn-block" type="submit"${L.busy?' disabled':''}>${L.busy?'<span class="spin" aria-hidden="true"></span> Signing in…':'Sign in'}</button></form>`;
+ else f=`<form data-a="login" novalidate><div><h2>Staff sign in</h2><p class="muted" style="margin:4px 0 0">Use your library staff account.</p></div>${L.err?note('r','Sign-in failed',L.err):''}${field('le','Email',`<input class="inp" id="le" type="email" autocomplete="username" value="${esc(L.email)}">`)}${field('lp','Password',`<div class="pw"><input class="inp${L.err?' bad':''}" id="lp" type="${L.show?'text':'password'}" autocomplete="current-password" value="${esc(L.pw)}"><button type="button" data-a="pwshow" aria-pressed="${L.show}">${L.show?'Hide':'Show'}</button></div>`)}<div class="row between"><span></span></div><button class="btn btn-pri btn-block" type="submit"${L.busy?' disabled':''}>${L.busy?'<span class="spin" aria-hidden="true"></span> Signing in…':'Sign in'}</button></form>`;
  return `<div class="login login-c"><section class="fm"><div class="lbrand"><img src="${SEAL}" alt="Sinag University seal"><b>Sinag University Library</b><small>Library Management System</small></div>${f}<small class="lnote">Student records are provided by the Student Information System.</small></section></div>`;
 }
 

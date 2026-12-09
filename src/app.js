@@ -3,7 +3,7 @@ const app=document.getElementById('app');
 const VIEW={dashboard,attention,borrowing:checkout,returning:checkin,loans:loansView,books:catalog,students,clearance:clearanceView,obligations,history:historyView,reports,integration,settings,help};
 function render(){
  const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
- let html=!S.authed?loginView():S.view==='sis'?sisView():shell((['borrowing','students','clearance'].includes(S.view)?sisBanner():'')+(VIEW[S.view]||dashboard)());
+ let html=!S.authed?loginView():shell((['borrowing','students','clearance'].includes(S.view)?sisBanner():'')+(VIEW[S.view]||dashboard)());
  if(S.modal)html+=S.modal.html();
  if(S.toast)html+=`<div class="toast ${S.toast.k||''}" role="status" aria-live="polite"><div style="flex:1"><b>${S.toast.title}</b><p>${S.toast.msg}</p></div><button class="iconbtn" data-a="toastx" aria-label="Dismiss notification">${ic('x',16)}</button></div>`;
  app.className=S.demo?'demo-on':'';app.innerHTML=html;
@@ -156,7 +156,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
  const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
- if(e.key==='/'&&!typing&&S.authed&&S.view!=='sis'&&!S.modal){e.preventDefault();const g=document.getElementById('gq');if(g){g.focus();g.select()}return}
+ if(e.key==='/'&&!typing&&S.authed&&!S.modal){e.preventDefault();const g=document.getElementById('gq');if(g){g.focus();g.select()}return}
  if(e.key==='Escape'&&S.menu){S.menu=null;render();return}
  if(e.key==='Escape'){if(S.modal)closeModal();else if(S.pop){S.pop=null;render()}else if(S.gqOpen){S.gqOpen=false;render()}else if(S.navOpen){S.navOpen=false;render()}return}
  if(e.key==='Enter'&&e.target.matches('tr[data-a]')){e.preventDefault();e.target.click()}
