@@ -1,5 +1,5 @@
 const app=document.getElementById('app');
-const VIEW={dashboard,attention,borrowing:checkout,returning:checkin,loans:loansView,books:catalog,students,clearance:clearanceView,obligations,history:historyView,reports,integration};
+const VIEW={dashboard,borrowing:checkout,returning:checkin,books:catalog,students,clearance:clearanceView,obligations,history:historyView,reports,integration};
 function render(){
  const ae=document.activeElement,fid=ae&&ae.id,pos=ae&&ae.selectionStart;
  let html=!S.authed?loginView():shell((['borrowing','students','clearance'].includes(S.view)?sisBanner():'')+(VIEW[S.view]||dashboard)());
@@ -61,7 +61,7 @@ function resolveOb(id){if(CLOUD){cloudResolve(id);return}const o=D.obl.find(x=>x
 
 const A={
  go(v){S.cat.detail=null;S.stu.profile=null;if(S.ci.result)S.ci=blankCi();if(S.co.result)S.co=blankCo();S.modal=null;go(v)},
- filtergo(v){const[p,f]=v.split('|');if(p==='loans')S.lo.st=f;if(p==='history')S.hi.type=f;if(p==='clearance'){S.cl.sync=f;S.cl.dec='All'}S.pg={};A.go(p)},
+ filtergo(v){const[p,f]=v.split('|');if(p==='reports')S.rep.type=f;if(p==='history')S.hi.type=f;if(p==='clearance'){S.cl.sync=f;S.cl.dec='All'}S.pg={};A.go(p)},
  clfilter(v){S.cl.sync=v;if(v==='All')S.cl.dec='All';S.pg={};S.modal=null;if(S.view!=='clearance')A.go('clearance');else render()},
  cldec(v){S.cl.dec=v;S.cl.sync='All';S.pg={};render()},
  pop(v){S.pop=S.pop===v?null:v;S.menu=null;render()},

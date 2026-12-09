@@ -201,14 +201,14 @@ const S={authed:false,view:'dashboard',pop:null,modal:null,toast:null,demo:false
  co:blankCo(),ci:blankCi(),
  stu:{q:'',course:'All',cl:'All',profile:null,ref:'idle',sim:'normal'},
  cat:{q:'',cat:'All',av:'All',rec:'Active',detail:null},
- ob:{st:'Pending',type:'All',q:''},lo:{st:'All',q:''},hi:{type:'All',q:''},cl:{dec:'All',sync:'All',q:''},at:{type:'All'},
+ ob:{st:'Pending',type:'All',q:''},hi:{type:'All',q:''},cl:{dec:'All',sync:'All',q:''},
  send:{},sendSim:'normal',
  rep:{type:'Borrowing',from:'2026-10-01',to:'2026-11-16'},
  
  sis:{tab:'dash',sid:null},
  sort:{},pg:{},bookEdit:null,editVals:null
 };
-const VIEWS=['dashboard','attention','borrowing','returning','loans','books','students','clearance','obligations','history','reports','integration'];
+const VIEWS=['dashboard','borrowing','returning','books','students','clearance','obligations','history','reports','integration'];
 function go(v){if(!VIEWS.includes(v))v='dashboard';S.view=v;S.pop=null;S.navOpen=false;S.menu=null;S.gqOpen=false;if(location.hash!=='#'+v){try{history.replaceState(null,'','#'+v)}catch(e){location.hash=v}}render();window.scrollTo(0,0)}
 function toast(k,title,msg){S.toast={k,title,msg};clearTimeout(toast.t);toast.t=setTimeout(()=>{S.toast=null;render()},4500)}
 
@@ -245,7 +245,7 @@ function confirmModal(title,body,ok,act,tone,cancelAct,cancelLabel){return `<div
 
 const TNAV=[
  ['dashboard','Home'],
- ['Circulation',[['borrowing','Borrowing','out'],['returning','Returning','in'],['loans','Current loans','loans'],['attention','Action required','flag']]],
+ ['Circulation',[['borrowing','Borrowing','out'],['returning','Returning','in']]],
  ['books','Books'],
  ['Students',[['students','Students & borrowers','users'],['obligations','Obligations','file'],['history','Borrowing history','hist']]],
  ['clearance','Clearance',()=>sids().filter(id=>syncState(id)!=='Up to date').length],
@@ -283,7 +283,6 @@ function globalSearch(){
  return `<form class="gs" role="search" data-a="gsearch" id="gsearch"><label for="gq" class="sr">Search students, books and transactions</label><svg class="lead" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">${IC.search}</svg><input id="gq" type="search" autocomplete="off" data-live="gq" value="${esc(S.gq)}" placeholder="Search anything" aria-expanded="${!!h}" aria-controls="gres"><kbd>/</kbd>${h?`<div class="sres" id="gres" role="listbox">${h.n?(h.s.length?'<h4>Students</h4>'+h.s.map(id=>`<button type="button" role="option" data-a="stuopen" data-v="${id}">${ic('users',16)}<span><b>${esc(st(id).name)}</b><small>${id} · ${st(id).short} · ${plural(activeLoans(id).length,'active loan')}</small></span></button>`).join(''):'')+(h.b.length?'<h4>Books</h4>'+h.b.map(x=>`<button type="button" role="option" data-a="bookview" data-v="${x.id}">${ic('book',16)}<span><b>${esc(x.title)}</b><small>${esc(x.author)} · ${x.id} · ${x.archived?'Archived':x.avail+' of '+x.total+' on shelf'}</small></span></button>`).join(''):'')+(h.l.length?'<h4>Active loans</h4>'+h.l.map(x=>`<button type="button" role="option" data-a="retopen" data-v="${x.tx}">${ic('in',16)}<span><b>${x.tx}</b><small>${esc(st(x.sid).name)} · ${esc(bk(x.book).title)} · due ${x.due}</small></span></button>`).join(''):''):`<div class="none">No students, books or active loans match “${esc(S.gq)}”.</div>`}</div>`:''}</form>`;
 }
 function popover(){
- if(S.pop==='notif'){const a=actionItems();return `<div class="pop" role="dialog" aria-label="Notifications"><div class="pop-h"><h3>Needs attention</h3><button class="link" data-a="go" data-v="attention">View all</button></div>${a.length?a.slice(0,6).map(x=>`<button class="pi" data-a="${x.act}" data-v="${esc(x.v)}">${badge(x.k==='r'?'Overdue':x.k==='a'?'Pending':'Borrowed',x.tag)}<span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(''):'<div class="empty"><b>Nothing needs attention</b></div>'}</div>`}
  return `<div class="pop" role="menu" style="width:240px"><div class="pop-h"><div><b>${esc(ME.name)}</b><div class="muted" style="font-size:12px">${esc(ME.email)}</div></div></div><button class="pi danger" role="menuitem" data-a="logout">${ic('logout',16)}Sign out</button></div>`;
 }
 
