@@ -169,11 +169,11 @@ grant usage on all sequences in schema public to authenticated;
 
 
 insert into public.borrowers (student_id, full_name, course, year_level, enrollment_status) values
-  ('202614016', 'Jasmine Eliza Lambanog Ramirez', 'Bachelor of Science in Information Technology', 'Fourth Year', 'Not Enrolled'),
-  ('202614996', 'Mae Zhugat Fhukeko',             'Bachelor of Science in Psychology',            'First Year',  'Enrolled'),
-  ('202614148', 'Florence Bilat Florentino',      'Bachelor of Science in Hospitality Management','Fourth Year', 'Enrolled'),
-  ('202614067', 'Jaimeeluz Praning Ronquillo',    'Bachelor of Science in Information Technology', 'Irregular',  'Enrolled'),
-  ('202614138', 'ArmalynJoy Krungkrung Sallutan', 'Bachelor of Science in Information Technology', 'Fourth Year', 'Enrolled');
+  ('202614016', 'Jasmine Eliza Labitag Ramirez',  'Bachelor of Science in Information Technology', 'Fourth Year', 'Not Enrolled'),
+  ('202614996', 'John Paul Narag Mativo',         'Bachelor of Science in Computer Science',       'Fourth Year', 'Enrolled'),
+  ('202614148', 'Florence Gem Florentino',        'Bachelor of Science in Hospitality Management', 'Fourth Year', 'Enrolled'),
+  ('202614067', 'Jaimeeluz Ronquillo',            'Bachelor of Science in Information Technology', 'Fourth Year', 'Enrolled'),
+  ('202614138', 'ArmalynJoy Sallutan',            'Bachelor of Science in Information Technology', 'Fourth Year', 'Enrolled');
 
 insert into public.books (id, title, author, isbn, subject, publisher, pub_year, shelf) values
   ('BK-10234', 'Clean Code',                 'Robert C. Martin',    '978-0132350884', 'Software Engineering',   'Prentice Hall', 2008, 'A-12'),
